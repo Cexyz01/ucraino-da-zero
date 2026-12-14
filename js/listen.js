@@ -54,7 +54,7 @@ function voices(c) {
   keys.forEach(k => {
     const s = sp[k] || {}, male = s.sex === 'm';
     // con una sola voce ucraina (Lesya) i parlanti si distinguono dall'altezza
-    const pitch = male ? [0.72, 0.86, 0.64][m++ % 3] : [1.12, 0.98, 1.24][f++ % 3];
+    const pitch = male ? [0.9, 0.95, 0.86][m++ % 3] : [1, 1.08, 0.95][f++ % 3];
     out[k] = {name: s.name || k, sex: male ? 'm' : 'f', pitch};
   });
   return out;

@@ -101,12 +101,17 @@ const TTS = {
     const all = speechSynthesis.getVoices() || [];
     this.vs = all.filter(v => /^uk/i.test(v.lang));
     this.ru = all.filter(v => /^ru/i.test(v.lang));
-    this.v = this.vs.find(v => v.voiceURI === S.settings.voice) || this.vs.find(v => /natural|online|neural/i.test(v.name)) || this.vs[0] || null;
+    const rank = v => { const id = (v.voiceURI || '') + ' ' + v.name; return /premium/i.test(id) ? 4 : /enhanced|migliorat|natural|neural|online/i.test(id) ? 3 : /compact/i.test(id) ? 1 : 2; };
+    this.vs.sort((a, b) => rank(b) - rank(a)); this.ru.sort((a, b) => rank(b) - rank(a));
+    this.rank = rank;
+    const saved = S.settings.voice;
+    this.v = saved === '__auto' ? null : this.vs.find(v => v.voiceURI === saved) || (this.vs[0] && rank(this.vs[0]) >= 3 ? this.vs[0] : null);
   },
   // voce per lingua e sesso: le voci non dichiarano il sesso, si riconosce dal nome (Yuri, Milena, Lesya…)
   voice(lang, sex) {
     const list = lang === 'ru' ? (this.ru || []) : this.vs;
     if (!list.length) return lang === 'ru' ? null : this.v;
+    if (lang !== 'ru') { const m = sex === 'm' && list.find(v => /ostap|oleh|male|чолов/i.test(v.name)); return m || this.v; }
     const male = /yuri|юрий|dmitr|pavel|maxim|ostap|oleh|male|чолов/i, fem = /milena|katya|lesya|polina|svetlana|daria|irina|female|жін/i;
     if (lang !== 'ru' && !sex) return this.v || list[0];
     return list.find(v => sex === 'm' ? male.test(v.name) : fem.test(v.name)) || (lang === 'ru' ? list[0] : this.v || list[0]);
@@ -691,7 +696,7 @@ function vProgressi() {
 
   <h2 style="margin-top:34px">Impostazioni</h2>
   <div class="card plain" style="display:grid;gap:14px;max-width:720px">
-    <label class="f">Voce ucraina <select id="vo">${TTS.vs.length ? TTS.vs.map(v => `<option value="${esc(v.voiceURI)}" ${TTS.v && TTS.v.voiceURI === v.voiceURI ? 'selected' : ''}>${esc(v.name)}</option>`).join('') : '<option>Nessuna voce ucraina: su iPad scarica Lesya in Impostazioni › Accessibilità › Contenuti letti › Voci</option>'}</select></label>
+    <label class="f">Voce ucraina <select id="vo">${TTS.vs.length ? `<option value="__auto" ${!TTS.v ? 'selected' : ''}>Automatica: la voce scelta nelle Impostazioni dell'iPad</option>` + TTS.vs.map(v => `<option value="${esc(v.voiceURI)}" ${TTS.v && TTS.v.voiceURI === v.voiceURI ? 'selected' : ''}>${esc(v.name)}${({4: ' · Premium', 3: ' · Migliorata', 1: ' · Compatta (di serie)'})[TTS.rank(v)] || ''}</option>`).join('') : '<option>Nessuna voce ucraina: su iPad scarica Lesya in Impostazioni › Accessibilità › Contenuti letti › Voci</option>'}</select></label>
     <label class="f">Velocità dell'audio: <span id="rv">${S.settings.rate.toFixed(2)}</span><input type="range" id="ra" min="0.5" max="1.2" step="0.05" value="${S.settings.rate}"></label>
     <div class="row"><button class="btn ghost sm" data-say="Привіт! Мене звати Олена. Я з Києва.">${SPK} Prova la voce</button></div>
     <label class="ck"><input type="checkbox" id="o1" ${S.settings.stress ? 'checked' : ''}> Mostra l'accento tonico (молоко́)</label>
@@ -702,7 +707,7 @@ function vProgressi() {
   <h2 style="margin-top:34px">Backup</h2>
   <div class="grid2"><div class="card plain"><h3>Esporta</h3><p class="small">Il progresso è salvato solo su questo dispositivo. Copia il testo e conservalo (per esempio in una nota) per spostarlo su un altro dispositivo.</p><textarea id="bk" readonly aria-label="Backup">${esc(JSON.stringify(S))}</textarea><div class="row" style="margin-top:8px"><button class="btn sm" id="cp">Copia il backup</button></div></div>
   <div class="card plain"><h3>Importa</h3><p class="small">Incolla qui un backup per ripristinarlo. Sostituisce il progresso attuale.</p><textarea id="im" aria-label="Incolla il backup"></textarea><div class="row" style="margin-top:8px"><button class="btn sm" id="ib">Importa</button><span class="sp"></span><button class="btn red sm" id="rs">Azzera tutto</button></div><div id="rc"></div></div></div>`;
-  $('#vo').onchange = e => { S.settings.voice = e.target.value; save(); TTS.load(); };
+  $('#vo').onchange = e => { S.settings.voice = e.target.value; save(); TTS.load(); TTS.say('Приві`т! Як спра`ви? Я ду`же ра`да тебе` ба`чити.'); };
   $('#ra').oninput = e => { S.settings.rate = +e.target.value; $('#rv').textContent = S.settings.rate.toFixed(2); save(); };
   $('#o1').onchange = e => { S.settings.stress = e.target.checked; save(); };
   $('#o2').onchange = e => { S.settings.translit = e.target.checked; save(); };

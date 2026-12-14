@@ -135,7 +135,7 @@ const R = {
     const l = A.AL.find(x => x.g === s.g), letters = A.AB.filter(x => x.g === s.g);
     box.innerHTML = `<p class="lead">${A.rich(A.escT(l.intro))}</p>
       <div class="glyphrow">${letters.map(L => `<span class="say" data-say="${A.esc(L.name)}">${L.up}${L.lo}</span>`).join('')}</div>
-      <div class="howto"><b>Come si svolge.</b><ol><li>Una lettera alla volta: la vedi, la ascolti, leggi due parole d'esempio.</li><li>La ricalchi con la Pencil (o con il dito), minuscola e maiuscola, poi la scrivi a memoria. Scrivere a mano fissa la forma delle lettere meglio che guardarle.</li><li>Alla fine leggi parole intere e fai una breve verifica. Le parole entrano nel ripasso.</li></ol></div>`;
+      <div class="howto"><b>Come si svolge.</b><ol><li>Una lettera alla volta: la vedi, la ascolti, leggi due parole d'esempio.</li><li>Puoi ricalcarla una volta con la Pencil (o con il dito), oppure saltare il ricalco; poi la scrivi a memoria, minuscola e maiuscola. Scrivere a mano fissa la forma delle lettere meglio che guardarle.</li><li>Alla fine leggi parole intere e fai una breve verifica. Le parole entrano nel ripasso.</li></ol></div>`;
   },
 
   letter(s, box) {
@@ -145,7 +145,7 @@ const R = {
     prev.forEach(c => q.splice(2, 0, {t: 'mem', ch: c}));
     q.push({t: 'mem', ch: L.up});
     setReady(false);
-    box.innerHTML = `<p class="small muted" style="margin-top:0">Ascolta il nome e il suono, leggi gli esempi ad alta voce, poi ricalca la minuscola e la maiuscola e scrivile a memoria. Si scrive anche con il dito.</p><div id="wr"></div>`;
+    box.innerHTML = `<p class="small muted" style="margin-top:0">Ascolta il nome e il suono, leggi gli esempi ad alta voce, poi scrivi la minuscola e la maiuscola a memoria (il ricalco prima è facoltativo). Si scrive anche con il dito.</p><div id="wr"></div>`;
     X.runWrite(A.$('#wr', box), q, {title: `Scrittura · ${L.up} ${L.lo}`, onQuit: () => show(s.id), onDone: rb => { rb.innerHTML = ''; setReady(true); }});
     const quit = A.$('#quit', box); if (quit) quit.textContent = 'Ricomincia';
   },

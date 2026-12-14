@@ -106,13 +106,13 @@ const styleName = () => W().style === 'cursive' ? 'corsivo' : 'stampatello';
 
 /* un esercizio di scrittura: chiama done(ok) alla fine */
 const WR = {
-  new(box, x, done) { // presentazione + ricalco ×3
-    const L = info(x.ch), up = isUp(x.ch), need = 3; let got = 0, timer = null;
+  new(box, x, done) { // presentazione + un ricalco (facoltativo)
+    const L = info(x.ch), up = isUp(x.ch), need = 1; let got = 0, timer = null;
     introduce(x.ch);
     box.innerHTML = `<div class="qk">Lettera nuova · ${up ? 'maiuscola' : 'minuscola'} · ${styleName()}</div>
       <div class="wintro"><div class="glyph ${W().style}" data-say="${A.esc(L.name)}">${x.ch}</div><div><div class="row"><b style="font-size:20px">«${A.escT(L.tr)}»</b><span class="small muted">si chiama ${A.say(L.name)}</span></div><p class="small" style="margin:6px 0">${A.escT(L.sound)}</p>${L.ex.slice(0, 2).map(([uk, it]) => `<div class="row small">${A.spk(uk)}<b class="uk">${A.say(uk)}</b>${A.trl(uk)}<span class="muted">${A.escT(it)}</span></div>`).join('')}</div></div>
-      <p style="margin:14px 0 6px"><b>Ricalca la lettera ${need} volte</b> seguendo il modello azzurro. Quando stacchi la penna e ti fermi un attimo, l'app controlla da sola. <span id="tc" class="pill">0/${need}</span></p>
-      <div id="pad"></div>${padTools('<button class="btn sm" id="tchk">Fatto ✓</button>')}<div id="tmsg" class="small" style="min-height:1.6em"></div>`;
+      <p style="margin:14px 0 6px"><b>Ricalca la lettera</b> seguendo il modello azzurro, oppure salta e scrivila subito a memoria. Quando stacchi la penna e ti fermi un attimo, l'app controlla da sola.</p>
+      <div id="pad"></div>${padTools('<button class="btn ghost sm" id="tskip">Salta il ricalco</button><button class="btn sm" id="tchk">Fatto ✓</button>')}<div id="tmsg" class="small" style="min-height:1.6em"></div>`;
     A.TTS.say(L.name);
     const pad = Pencil.Pad(A.$('#pad', box), {height: 300, style: W().style});
     pad.setModels([{ch: x.ch, cell: 0, keep: true, style: W().style}]);
@@ -122,15 +122,16 @@ const WR = {
       const sc = pad.trace(x.ch, 0, W().style);
       const msg = A.$('#tmsg', box);
       if (sc >= 0.62) {
-        got++; A.$('#tc', box).textContent = `${got}/${need}`;
-        msg.innerHTML = `<span style="color:var(--ok)">Ricalco ${got}: ${Math.round(sc * 100)}% ✓</span>`;
+        got++;
+        msg.innerHTML = `<span style="color:var(--ok)">Ricalco: ${Math.round(sc * 100)}% ✓</span>`;
         A.addXP(1);
-        if (got >= need) { pad.setModels([]); setTimeout(() => done(true, {html: `<p>Hai ricalcato ${A.say(x.ch)} tre volte. Tra poco la scriverai a memoria.</p>`}), 350); return; }
+        if (got >= need) { pad.setModels([]); setTimeout(() => done(true, {html: `<p>Ora scriverai ${A.say(x.ch)} a memoria.</p>`}), 350); return; }
         setTimeout(() => pad.clear(), 450);
       } else if (manual) msg.innerHTML = `<span style="color:var(--bad)">Copertura ${Math.round(sc * 100)}%: segui il modello più da vicino e completa tutti i tratti.</span>`;
     };
     pad.onStroke = () => { clearTimeout(timer); timer = setTimeout(() => check(false), 1100); };
     A.$('#tchk', box).onclick = () => check(true);
+    A.$('#tskip', box).onclick = () => { clearTimeout(timer); pad.setModels([]); done(true, {html: `<p>Ora scriverai ${A.say(x.ch)} a memoria.</p>`}); };
   },
   mem(box, x, done) { // scrivi a memoria dopo aver sentito la lettera
     const L = info(x.ch), up = isUp(x.ch);
