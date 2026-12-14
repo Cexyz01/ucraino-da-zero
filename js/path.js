@@ -201,7 +201,8 @@ const R = {
           <div class="lsent"><span class="say" data-say="${A.esc(A.plain(e.uk))}">${html}</span></div>${A.trl(e.uk)}
           <div class="lit">${A.escT(e.it)}</div>
           <div class="lex"><div><span class="small muted">La parola nuova:</span> <b class="uk">${A.say(w.uk)}</b> <span class="muted">· ${A.escT(w.it)}</span></div></div>
-          <div class="row" style="margin-top:22px"><button class="btn ghost sm" id="rep">${A.SPK} Riascolta</button><span class="sp"></span><button class="btn" id="nx">${i < items.length - 1 ? 'Avanti' : 'Verifica'} ↵</button></div></div>`;
+          <div class="row" style="margin-top:22px"><button class="btn ghost sm" id="rep">${A.SPK} Riascolta</button><button class="btn ghost sm" id="wbw">Parola per parola</button><span class="sp"></span><button class="btn" id="nx">${i < items.length - 1 ? 'Avanti' : 'Verifica'} ↵</button></div></div>`;
+        A.$('#wbw', box).onclick = () => A.TTS.words(e.uk);
         const play = () => A.TTS.seq([e.uk, w.uk], null, 700);
         play();
         A.$('#rep', box).onclick = play;

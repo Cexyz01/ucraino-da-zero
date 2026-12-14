@@ -135,10 +135,12 @@ const TTS = {
       if (id !== this.seqId) return;
       if (i >= list.length) { onStep && onStep(-1); return; }
       onStep && onStep(i);
-      this.say(list[i], null, () => { if (id !== this.seqId) return; const g = typeof gap === 'function' ? gap(list[i]) : gap; i++; setTimeout(go, g); }, true);
+      this.say(list[i], null, () => { if (id !== this.seqId) return; const g = (typeof gap === 'function' ? gap(list[i]) : gap) * (S.settings.gap || 1); i++; setTimeout(go, g); }, true);
     };
     go();
   },
+  // una frase parola per parola, con una pausa tra le parole (per sentire dove finisce ciascuna)
+  words(t, onStep) { const ws = plain(t).split(/\s+/).map(w => w.replace(/^[«("„]+|[.,!?;:»)"…]+$/g, '')).filter(Boolean); this.seq(ws, onStep, 650); },
   stop() { this.seqId++; if (this.ok) speechSynthesis.cancel(); }
 };
 if (TTS.ok) { TTS.load(); speechSynthesis.onvoiceschanged = () => { TTS.load(); voiceNote(); }; }
@@ -698,6 +700,8 @@ function vProgressi() {
   <div class="card plain" style="display:grid;gap:14px;max-width:720px">
     <label class="f">Voce ucraina <select id="vo">${TTS.vs.length ? `<option value="__auto" ${!TTS.v ? 'selected' : ''}>Automatica: la voce scelta nelle Impostazioni dell'iPad</option>` + TTS.vs.map(v => `<option value="${esc(v.voiceURI)}" ${TTS.v && TTS.v.voiceURI === v.voiceURI ? 'selected' : ''}>${esc(v.name)}${({4: ' · Premium', 3: ' · Migliorata', 1: ' · Compatta (di serie)'})[TTS.rank(v)] || ''}</option>`).join('') : '<option>Nessuna voce ucraina: su iPad scarica Lesya in Impostazioni › Accessibilità › Contenuti letti › Voci</option>'}</select></label>
     <label class="f">Velocità dell'audio: <span id="rv">${S.settings.rate.toFixed(2)}</span><input type="range" id="ra" min="0.5" max="1.2" step="0.05" value="${S.settings.rate}"></label>
+    <label class="f">Pausa tra una frase e l'altra (e tra le parole, in «Parola per parola»): <span id="gv">×${(S.settings.gap || 1).toFixed(1)}</span><input type="range" id="ga" min="0.5" max="3" step="0.25" value="${S.settings.gap || 1}"></label>
+    <div class="row"><button class="btn ghost sm" id="gt">${SPK} Prova la pausa</button></div>
     <div class="row"><button class="btn ghost sm" data-say="Привіт! Мене звати Олена. Я з Києва.">${SPK} Prova la voce</button></div>
     <label class="ck"><input type="checkbox" id="o1" ${S.settings.stress ? 'checked' : ''}> Mostra l'accento tonico (молоко́)</label>
     <label class="ck"><input type="checkbox" id="o2" ${S.settings.translit ? 'checked' : ''}> Mostra la trascrizione per italiani (molokó)</label>
@@ -708,6 +712,8 @@ function vProgressi() {
   <div class="grid2"><div class="card plain"><h3>Esporta</h3><p class="small">Il progresso è salvato solo su questo dispositivo. Copia il testo e conservalo (per esempio in una nota) per spostarlo su un altro dispositivo.</p><textarea id="bk" readonly aria-label="Backup">${esc(JSON.stringify(S))}</textarea><div class="row" style="margin-top:8px"><button class="btn sm" id="cp">Copia il backup</button></div></div>
   <div class="card plain"><h3>Importa</h3><p class="small">Incolla qui un backup per ripristinarlo. Sostituisce il progresso attuale.</p><textarea id="im" aria-label="Incolla il backup"></textarea><div class="row" style="margin-top:8px"><button class="btn sm" id="ib">Importa</button><span class="sp"></span><button class="btn red sm" id="rs">Azzera tutto</button></div><div id="rc"></div></div></div>`;
   $('#vo').onchange = e => { S.settings.voice = e.target.value; save(); TTS.load(); TTS.say('Приві`т! Як спра`ви? Я ду`же ра`да тебе` ба`чити.'); };
+  $('#ga').oninput = e => { S.settings.gap = +e.target.value; $('#gv').textContent = '×' + S.settings.gap.toFixed(1); save(); };
+  $('#gt').onclick = () => TTS.words('Мо`жна ка`ву, будь ла`ска?');
   $('#ra').oninput = e => { S.settings.rate = +e.target.value; $('#rv').textContent = S.settings.rate.toFixed(2); save(); };
   $('#o1').onchange = e => { S.settings.stress = e.target.checked; save(); };
   $('#o2').onchange = e => { S.settings.translit = e.target.checked; save(); };

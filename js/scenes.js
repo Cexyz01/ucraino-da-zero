@@ -64,9 +64,10 @@ function build(sc, box, ready) {
       <div class="lit">${A.escT(b.it)}</div>
       ${b.add ? `<div class="gnote"><b>${A.escT(A.st(b.add))}</b>${b.note ? ` · ${A.escT(b.note)}` : ''}</div>` : ''}
       <p class="small muted">Ascoltala e ripetila ad alta voce, intera.</p>
-      <div class="row" style="margin-top:14px"><button class="btn ghost sm" id="rep">${A.SPK} Riascolta</button><span class="sp"></span><button class="btn" id="nx">${i < B.length - 1 ? 'Aggiungi un pezzo' : 'Avanti'} ↵</button></div></div>`;
+      <div class="row" style="margin-top:14px"><button class="btn ghost sm" id="rep">${A.SPK} Riascolta</button><button class="btn ghost sm" id="wbw">Parola per parola</button><span class="sp"></span><button class="btn" id="nx">${i < B.length - 1 ? 'Aggiungi un pezzo' : 'Avanti'} ↵</button></div></div>`;
     A.TTS.say(b.uk);
     A.$('#rep', box).onclick = () => A.TTS.say(b.uk);
+    A.$('#wbw', box).onclick = () => A.TTS.words(b.uk);
     const go = () => { if (i < B.length - 1) { i++; draw(); } else focus(); };
     A.$('#nx', box).onclick = go;
     A.setKey(ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
