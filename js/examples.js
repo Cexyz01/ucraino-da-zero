@@ -335,7 +335,7 @@ window.EXAMPLES = {
   "закі`нчити": {uk: "Я закі`нчив робо`ту і йду додо`му.", it: "Ho finito il lavoro e vado a casa."},
   "уже`": {uk: "Тара`с уже` пообі`дав, а я ні.", it: "Taras ha già pranzato, io no."},
   "ще не": {uk: "Я ще не прочита`в цю кни`жку.", it: "Non ho ancora letto questo libro."},
-  "наре`шті": {uk: "Наре`шті ми вдо`ма! Я ду`же вто`мився.", it: "Finalmente siamo a casa! Sono molto stanco."},
+  "наре`шті": {uk: "Наре`шті ми вдо`ма! Я ду`же втоми`вся.", it: "Finalmente siamo a casa! Sono molto stanco."},
   "ві`льний час": {uk: "У ві`льний час я чита`ю.", it: "Nel tempo libero leggo."},
   "хо`бі": {uk: "Яке` твоє` хо`бі? — Фотогра`фія.", it: "Qual è il tuo hobby? — La fotografia."},
   "займа`тися": {uk: "Тара`с займа`ється спо`ртом щодня`.", it: "Taras fa sport ogni giorno."},

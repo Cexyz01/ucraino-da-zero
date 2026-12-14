@@ -86,7 +86,7 @@ window.FREQ_WORDS = [
     {uk:"сам", it:"stesso; da solo (сама`, само`, самі`)", ex:{uk:"Я зроблю` це сам.", it:"Lo farò da solo."}},
     {uk:"лише`", it:"solo, soltanto (= ті`льки)", ex:{uk:"У ме`не лише` п'ять хвили`н.", it:"Ho solo cinque minuti."}},
     {uk:"пе`ред", it:"davanti a; prima di (+ strum.)", ex:{uk:"Мий ру`ки пе`ред ї`жею.", it:"Lavati le mani prima di mangiare."}},
-    {uk:"хі`ба", it:"forse che? davvero? (domanda retorica)", ex:{uk:"Хі`ба ти не зна`єш?", it:"Ma non lo sai?"}},
+    {uk:"хіба`", it:"forse che? davvero? (domanda retorica)", ex:{uk:"Хіба` ти не зна`єш?", it:"Ma non lo sai?"}},
     {uk:"о`тже", it:"quindi, dunque", ex:{uk:"О`тже, ми ї`демо за`втра.", it:"Quindi partiamo domani."}}
   ]},
   {id:"f05", title:"Lessico frequente 5", words:[

@@ -830,7 +830,7 @@ window.PHRASEBOOK = [
     { uk: "Звича`йно!", it: "Certo!" },
     { uk: "Я ра`дий. / Я ра`да.", it: "Sono contento. / Sono contenta." },
     { uk: "Мені` су`мно.", it: "Sono triste." },
-    { uk: "Я вто`мився. / Я вто`милася.", it: "Sono stanco. / Sono stanca." },
+    { uk: "Я втоми`вся. / Я втоми`лася.", it: "Sono stanco. / Sono stanca." },
     { uk: "Не хвилю`йся!", it: "Non preoccuparti!" },
     { uk: "Нічо`го страшно`го.", it: "Non fa niente." },
     { uk: "Ура`!", it: "Evviva!" }

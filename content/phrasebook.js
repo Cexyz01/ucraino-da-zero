@@ -164,7 +164,7 @@ window.PHRASEBOOK2 = [
     {uk:"Скі`льки ко`штуватиме пої`здка?", it:"Quanto costerà la corsa?"},
     {uk:"Скі`льки ї`хати?", it:"Quanto ci vuole (in auto)?"},
     {uk:"Я на мі`сці.", it:"Sono arrivato. (l'autista)", hear:true},
-    {uk:"Ви`ходьте, я чека`ю бі`ля під'ї`зду.", it:"Scenda, la aspetto davanti al portone.", hear:true},
+    {uk:"Вихо`дьте, я чека`ю бі`ля під'ї`зду.", it:"Scenda, la aspetto davanti al portone.", hear:true},
     {uk:"Де ви? Я вас не ба`чу.", it:"Dov'è? Non la vedo.", hear:true},
     {uk:"Я стою` бі`ля вхо`ду.", it:"Sono davanti all'ingresso."},
     {uk:"Я вже йду.", it:"Sto arrivando. (a piedi)"},
