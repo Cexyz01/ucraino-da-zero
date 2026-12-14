@@ -145,7 +145,7 @@ function vMetodo() {
     <li>Apri l'app con la rete, aggiungila alla schermata Home (Condividi › Aggiungi alla schermata Home) e aprila una volta dall'icona: da lì funziona anche in modalità aereo.</li>
     <li>Scarica la voce ucraina: Impostazioni › Accessibilità › Contenuti letti › Voci › Ucraino › Lesya (meglio la versione «Migliorata»).</li>
     <li>Prova in modalità aereo prima del volo.</li>
-    <li>Il progresso resta sull'iPad. Ogni tanto copia il backup da Progressi.</li>
+    <li>Il progresso resta sull'iPad. Ogni tanto salva una copia in File da Progressi (pulsante «Salva una copia»).</li>
   </ul>
 
   <h2>Fonti</h2>

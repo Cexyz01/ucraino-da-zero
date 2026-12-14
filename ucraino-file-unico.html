@@ -420,6 +420,14 @@ details.verb[open]{background:var(--card)}
 
 footer .ver{display:block;margin-top:6px;opacity:.75}
 
+/* il pulsante Continua resta sempre a portata di dito */
+.sfoot{position:sticky;bottom:0;z-index:5;background:var(--bg);padding-bottom:calc(12px + env(safe-area-inset-bottom));box-shadow:0 -10px 18px -12px rgba(0,0,0,.35)}
+/* su iPad e telefono la barra delle sezioni sta su una riga sola e si scorre di lato */
+@media (max-width:1180px){
+  nav.main{flex-wrap:nowrap;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(90deg,#000 92%,transparent)}
+  nav.main a{padding:8px 10px 10px}
+}
+
 </style>
 <script>
 // tema scelto: auto (segue l'iPad), chiaro, scuro, notte. Applicato subito, prima di disegnare la pagina.
@@ -461,7 +469,7 @@ document.addEventListener('DOMContentLoaded',function(){apply(get())});})();
 </header>
 <div id="notice"></div>
 <main id="app"><p>Caricamento…</p></main>
-<footer>Tocca qualsiasi parola ucraina per ascoltarla. Il progresso è salvato su questo dispositivo: fai un backup dalla pagina Progressi. <span class="ver">Versione del 14 dicembre alle ore 14:54</span></footer>
+<footer>Tocca qualsiasi parola ucraina per ascoltarla. Il progresso resta salvato sull'iPad, anche dopo gli aggiornamenti. <span class="ver">Versione del 14 dicembre alle ore 14:58</span></footer>
 <script>
 // Alfabeto ucraino: 33 lettere, divise in 5 lezioni pensate per un italiano.
 // Il backtick ` dopo una vocale indica l'accento tonico (il motore lo trasforma in accento grafico).
@@ -20321,6 +20329,7 @@ function markDone(s) { P().done[s.id] = 1; A.save(); }
 
 /* ---------- stato usato dalle altre pagine ---------- */
 function unitProg(id) { const ss = steps().filter(s => s.u && s.u.id === id); return ss.length ? ss.filter(isDone).length / ss.length : 0; }
+function sceneProg(id) { const ss = steps().filter(s => s.sc && s.sc.id === id); return ss.length ? ss.filter(isDone).length / ss.length : 0; }
 function alphaProg() { const ss = steps().filter(s => s.g); return ss.length ? ss.filter(isDone).length / ss.length : 0; }
 function curUnit() { const c = current(); return c ? (c.u ? c.u.id : c.g ? 0 : (steps().slice(0, c.n).reverse().find(s => s.u) || {u: {id: 0}}).u.id) : 99; }
 function nextInfo() { const c = current(); return c ? {label: `${c.sec} · ${A.plain(c.title)}`, href: '#studio', unit: c.u || null} : null; }
@@ -20333,7 +20342,7 @@ function frame(s, title, opt = {}) {
   A.app.innerHTML = `<div class="study">
     <div class="shead"><span class="ssec">${A.escT(A.st(opt.sec || (s ? s.sec : 'Ripasso')))}</span><span class="sp"></span><a href="#corso" class="small">Mappa del corso</a></div>
     <div class="sprog" title="${st.done} passi su ${st.total}"><i style="width:${st.total ? st.done / st.total * 100 : 0}%"></i></div>
-    <div class="small muted">${s ? `Passo ${s.n + 1} di ${st.total}` : `${st.done} passi fatti su ${st.total}`}${due ? ` · ${due} ${due === 1 ? 'voce' : 'voci'} da ripassare` : ''}${s && isDone(s) ? ' · già fatto' : ''}</div>
+    <div class="small muted">${s ? `Passo ${s.n + 1} di ${st.total}` : `${st.done} ${st.done === 1 ? "passo fatto" : "passi fatti"} su ${st.total}`}${due ? ` · ${due} ${due === 1 ? 'voce' : 'voci'} da ripassare` : ''}${s && isDone(s) ? ' · già fatto' : ''}</div>
     ${opt.sub ? `<div class="ssub">${A.esc(opt.sub)}</div>` : ''}
     <h1 class="stitle">${title}</h1>
     <div id="sbox"></div>
@@ -20574,7 +20583,7 @@ function route(h) {
   return false;
 }
 function init(api) { A = api; X = window.EXTRA; migrate(); }
-return {init, route, steps, current, unitProg, alphaProg, curUnit, nextInfo, stats};
+return {init, route, steps, current, unitProg, sceneProg, alphaProg, curUnit, nextInfo, stats};
 })();
 
 </script>
@@ -20726,7 +20735,7 @@ function vMetodo() {
     <li>Apri l'app con la rete, aggiungila alla schermata Home (Condividi › Aggiungi alla schermata Home) e aprila una volta dall'icona: da lì funziona anche in modalità aereo.</li>
     <li>Scarica la voce ucraina: Impostazioni › Accessibilità › Contenuti letti › Voci › Ucraino › Lesya (meglio la versione «Migliorata»).</li>
     <li>Prova in modalità aereo prima del volo.</li>
-    <li>Il progresso resta sull'iPad. Ogni tanto copia il backup da Progressi.</li>
+    <li>Il progresso resta sull'iPad. Ogni tanto salva una copia in File da Progressi (pulsante «Salva una copia»).</li>
   </ul>
 
   <h2>Fonti</h2>
@@ -20799,6 +20808,7 @@ function migrate(s) { // v1 contava le scadenze in giorni: ora sono istanti (ms)
   delete s.xp; delete s.volo; s.v = 2; s.path = s.path || {done: {}};
 }
 let S = load();
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function addXP() {} // niente punti: resta solo per compatibilità con i moduli
 
@@ -21132,6 +21142,7 @@ function runner(box, items, opt = {}) {
     exb.appendChild(fb);
     let gone = false; const go = () => { if (gone) return; gone = true; next(); };
     $('#cont', fb).onclick = go;
+    if (ok && !e.explain && !opt.manual) { const t0 = Date.now(); const wait = () => { if (gone || !fb.isConnected) return; if (Date.now() - t0 > 7000 || (Date.now() - t0 > 1300 && !(TTS.ok && speechSynthesis.speaking))) go(); else setTimeout(wait, 250); }; setTimeout(wait, 1300); }
     setTimeout(() => { if (!gone) { $('#cont', fb).focus({preventScroll: true}); onKey = ev => { if (ev.key === 'Enter') { ev.preventDefault(); go(); } }; } }, 80);
     fb.scrollIntoView({block: 'nearest', behavior: 'smooth'});
   };
@@ -21189,6 +21200,19 @@ function vCorso() {
   const lv = [['A1.1', 'Le basi', 1, 8], ['A1.2', 'La vita quotidiana', 9, 16], ['A2', 'Verso l\'indipendenza', 17, 24], ['A2+', 'I casi al plurale e il movimento', 25, 28], ['B1', 'Parlare davvero', 29, 40]];
   const ap = window.PATH ? PATH.alphaProg() : alphaProg(), nx = nextStep();
   const row = u => { const p = unitProg(u.id), d = p >= 1; return `<a class="unit ${d ? 'done' : ''}" href="#unit-${u.id}"><div class="num">${u.id}</div><div><div class="t">${escT(st(u.title))} <span class="muted" style="font-weight:400">· ${esc(u.titleIt)}</span></div><div class="s">${esc(u.goal)}</div></div><div class="bar" title="${Math.round(p * 100)}%"><i style="width:${p * 100}%"></i></div></a>`; };
+  const SCN = window.SC ? SC.all() : [];
+  if (SCN.length >= 40 && window.PATH) {
+    const chs = [...new Set(SCN.map(s => s.chapter))];
+    const srow = s => { const p = PATH.sceneProg(s.id); return `<a class="unit ${p >= 1 ? 'done' : ''}" href="#passo-sc-${s.id}"><div class="num">${s.n}</div><div><div class="t">${escT(s.title)}</div><div class="s">${escT(s.situation.length > 120 ? s.situation.slice(0, 117) + '…' : s.situation)}</div></div><div class="bar"><i style="width:${Math.round(p * 100)}%"></i></div></a>`; };
+    app.innerHTML = `<h1>Mappa del corso</h1><p class="lead"><b>Parte 1</b>: ${SCN.length} scene a Kyiv, in cui le frasi crescono un pezzo per volta e arrivano le lettere e la grammatica di base. <b>Parte 2</b>: le unità ${UNITS.filter(u => u.id > 16).map(u => u.id)[0]}–${UNITS.length}, fino al livello B1. <b>Percorso</b> ti porta sempre al passo successivo; da qui puoi riaprire qualsiasi scena o unità.</p>
+    ${nx ? `<div class="row" style="margin:14px 0 4px"><a class="btn y" href="#studio">Riprendi: ${esc(nx.label)}</a></div>` : ''}
+    ${chs.map((c, k) => `<div class="lvl"><h2 style="margin:0">${k + 1}</h2><span>${esc(c)}</span></div><div class="units">${SCN.filter(s => s.chapter === c).map(srow).join('')}</div>`).join('')}
+    <h2 style="margin-top:34px">Parte 2</h2>
+    ${lv.map(([c, n, a, b]) => { const us = UNITS.filter(u => u.id >= a && u.id <= b && u.id > 16); return us.length ? `<div class="lvl"><h2 style="margin:0">${c}</h2><span>${n} · unità ${us[0].id}–${us[us.length - 1].id}</span></div><div class="units">${us.map(row).join('')}</div>` : ''; }).join('')}
+    <details style="margin-top:30px"><summary><b>Da consultare</b>: l'alfabeto completo e le unità 1–16 del corso base (la Parte 1 le copre già dentro le scene)</summary>
+    <div class="units" style="margin-top:12px"><a class="unit" href="#alfabeto"><div class="num">А</div><div><div class="t">Alfabeto</div><div class="s">Tutte le 33 lettere, con suono, esempi e scrittura a mano.</div></div></a>${UNITS.filter(u => u.id <= 16).map(row).join('')}</div></details>`;
+    return;
+  }
   app.innerHTML = `<h1>Mappa del corso</h1><p class="lead">L'ordine del percorso: alfabeto, poi ${UNITS.length} unità dal livello zero al B1, con il lessico più frequente inserito tra un'unità e l'altra. <b>Studia</b> ti porta sempre al passo successivo. Da qui puoi aprire qualsiasi unità per consultarla.</p>
   ${nx ? `<div class="row" style="margin:14px 0 4px"><a class="btn y" href="#studio">Riprendi: ${esc(nx.label)}</a></div>` : ''}
   <div class="units" style="margin-top:20px"><a class="unit ${ap >= 1 ? 'done' : ''}" href="#alfabeto"><div class="num">А</div><div><div class="t">Alfabeto <span class="muted" style="font-weight:400">· ${AL.length} lezioni</span></div><div class="s">Leggere, pronunciare e scrivere a mano le 33 lettere.</div></div><div class="bar"><i style="width:${ap * 100}%"></i></div></a></div>
@@ -21453,10 +21477,11 @@ function vProgressi() {
   const all = Object.values(S.cards), secs = Object.values(S.time || {}).reduce((a, b) => a + b, 0);
   const fmtH = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min`; };
   const pp = window.PATH ? PATH.stats() : {done: 0, total: 0};
-  const doneU = UNITS.filter(u => unitProg(u.id) >= 1).length;
+  const SCN = window.SC && window.PATH ? SC.all() : [], useSc = SCN.length >= 40;
+  const doneU = UNITS.filter(u => (!useSc || u.id > 16) && unitProg(u.id) >= 1).length, totU = UNITS.filter(u => !useSc || u.id > 16).length, doneS = SCN.filter(x => PATH.sceneProg(x.id) >= 1).length;
   const acc = S.revs ? Math.round((S.revOk || 0) / S.revs * 100) + '%' : '–';
   app.innerHTML = `<h1>Progressi e impostazioni</h1>
-  <div class="tiles"><div class="tile"><b>${fmtH(secs)}</b><span>di studio attivo</span></div><div class="tile"><b>${pp.total ? Math.round(pp.done / pp.total * 100) : 0}%</b><span>del percorso (${pp.done} passi su ${pp.total})</span></div><div class="tile"><b>${doneU}/${UNITS.length}</b><span>unità completate</span></div><div class="tile"><b>${all.length}</b><span>voci nel mazzo</span></div><div class="tile"><b>${all.filter(c => !c.lrn && c.ivl >= 21).length}</b><span>consolidate</span></div><div class="tile"><b>${acc}</b><span>risposte ricordate nel ripasso (${S.revs || 0})</span></div></div>
+  <div class="tiles"><div class="tile"><b>${fmtH(secs)}</b><span>di studio attivo</span></div><div class="tile"><b>${pp.total ? Math.round(pp.done / pp.total * 100) : 0}%</b><span>del percorso (${pp.done} ${pp.done === 1 ? 'passo' : 'passi'} su ${pp.total})</span></div>${useSc ? `<div class="tile"><b>${doneS}/${SCN.length}</b><span>scene completate</span></div>` : ''}<div class="tile"><b>${doneU}/${totU}</b><span>unità completate${useSc ? ' (parte 2)' : ''}</span></div><div class="tile"><b>${all.length}</b><span>voci nel mazzo</span></div><div class="tile"><b>${all.filter(c => !c.lrn && c.ivl >= 21).length}</b><span>consolidate</span></div><div class="tile"><b>${acc}</b><span>risposte ricordate nel ripasso (${S.revs || 0})</span></div></div>
 
   <h2 style="margin-top:34px">Impostazioni</h2>
   <div class="card plain" style="display:grid;gap:14px;max-width:720px">
@@ -21470,9 +21495,10 @@ function vProgressi() {
     <label class="ck"><input type="checkbox" id="o3" ${S.settings.tin ? 'checked' : ''}> Traslitterazione automatica quando scrivi in caratteri latini</label>
   </div>
 
-  <h2 style="margin-top:34px">Backup</h2>
-  <div class="grid2"><div class="card plain"><h3>Esporta</h3><p class="small">Il progresso è salvato solo su questo dispositivo. Copia il testo e conservalo (per esempio in una nota) per spostarlo su un altro dispositivo.</p><textarea id="bk" readonly aria-label="Backup">${esc(JSON.stringify(S))}</textarea><div class="row" style="margin-top:8px"><button class="btn sm" id="cp">Copia il backup</button></div></div>
-  <div class="card plain"><h3>Importa</h3><p class="small">Incolla qui un backup per ripristinarlo. Sostituisce il progresso attuale.</p><textarea id="im" aria-label="Incolla il backup"></textarea><div class="row" style="margin-top:8px"><button class="btn sm" id="ib">Importa</button><span class="sp"></span><button class="btn red sm" id="rs">Azzera tutto</button></div><div id="rc"></div></div></div>`;
+  <h2 style="margin-top:34px">Copia di sicurezza</h2>
+  <div class="card plain" style="max-width:720px"><p class="small">Il progresso è salvato in questa app, sull'iPad, e resta anche quando l'app si aggiorna. Si perde solo se elimini l'icona dalla schermata Home o cancelli i dati dei siti di Safari. Per stare tranquillo, ogni tanto salva una copia in File o su iCloud Drive: è un piccolo file che puoi ricaricare qui.</p>
+  <p class="small muted" id="bkl">${S.lastBackup ? 'Ultima copia salvata: ' + new Date(S.lastBackup).toLocaleString('it-IT', {day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'}) : 'Nessuna copia salvata finora.'}</p>
+  <div class="row"><button class="btn y" id="bks">Salva una copia</button><label class="btn ghost" style="cursor:pointer">Ripristina da file<input type="file" id="bkf" accept=".json,application/json,text/plain" hidden></label><span class="sp"></span><button class="btn red sm" id="rs">Azzera tutto</button></div><div id="rc"></div></div>`;
   $('#vo').onchange = e => { S.settings.voice = e.target.value; save(); TTS.load(); TTS.say('Приві`т! Як спра`ви? Я ду`же ра`да тебе` ба`чити.'); };
   $('#ga').oninput = e => { S.settings.gap = +e.target.value; $('#gv').textContent = '×' + S.settings.gap.toFixed(1); save(); };
   $('#gt').onclick = () => TTS.words('Мо`жна ка`ву, будь ла`ска?');
@@ -21480,8 +21506,26 @@ function vProgressi() {
   $('#o1').onchange = e => { S.settings.stress = e.target.checked; save(); };
   $('#o2').onchange = e => { S.settings.translit = e.target.checked; save(); };
   $('#o3').onchange = e => { S.settings.tin = e.target.checked; save(); };
-  $('#cp').onclick = async () => { try { await navigator.clipboard.writeText($('#bk').value); toast('Backup copiato'); } catch (e) { $('#bk').select(); toast('Seleziona il testo e copialo'); } };
-  $('#ib').onclick = () => { try { const j = JSON.parse($('#im').value); if (!j || !(j.v === 1 || j.v === 2) || !j.cards) throw 0; localStorage.setItem(KEY, JSON.stringify(j)); S = load(); save(); header(); toast('Backup importato'); vProgressi(); } catch (e) { toast('Questo testo non è un backup valido'); } };
+  $('#bks').onclick = async () => {
+    S.lastBackup = Date.now(); save();
+    const d = new Date(), name = `ucraino-copia-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
+    const file = new File([JSON.stringify(S)], name, {type: 'application/json'});
+    try {
+      if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: 'Ucraino da zero: copia del progresso'}); }
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+      toast('Copia pronta: scegli «Salva su File»');
+    } catch (e) { if (e && e.name === 'AbortError') { toast('Copia non salvata'); } else toast('Non è stato possibile salvare la copia'); }
+    $('#bkl').textContent = 'Ultima copia salvata: ' + new Date(S.lastBackup).toLocaleString('it-IT', {day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'});
+  };
+  $('#bkf').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const j = JSON.parse(await f.text()); if (!j || !(j.v === 1 || j.v === 2) || !j.cards) throw 0;
+      $('#rc').innerHTML = `<div class="warn small">Ripristinare la copia «${esc(f.name)}»? Sostituisce il progresso attuale. <div class="row" style="margin-top:8px"><button class="btn sm" id="iy">Sì, ripristina</button><button class="btn ghost sm" id="in">Annulla</button></div></div>`;
+      $('#iy').onclick = () => { localStorage.setItem(KEY, JSON.stringify(j)); S = load(); save(); header(); toast('Copia ripristinata'); vProgressi(); };
+      $('#in').onclick = () => { $('#rc').innerHTML = ''; e.target.value = ''; };
+    } catch (err) { toast('Questo file non è una copia valida'); e.target.value = ''; }
+  };
   $('#rs').onclick = () => { $('#rc').innerHTML = `<div class="warn small">Cancellare tutto il progresso? Non si può annullare. <div class="row" style="margin-top:8px"><button class="btn red sm" id="ry">Sì, azzera</button><button class="btn ghost sm" id="rn">Annulla</button></div></div>`; $('#ry').onclick = () => { S = defState(); save(); header(); toast('Progresso azzerato'); location.hash = '#studio'; }; $('#rn').onclick = () => { $('#rc').innerHTML = ''; }; };
 }
 

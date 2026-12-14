@@ -59,6 +59,7 @@ function markDone(s) { P().done[s.id] = 1; A.save(); }
 
 /* ---------- stato usato dalle altre pagine ---------- */
 function unitProg(id) { const ss = steps().filter(s => s.u && s.u.id === id); return ss.length ? ss.filter(isDone).length / ss.length : 0; }
+function sceneProg(id) { const ss = steps().filter(s => s.sc && s.sc.id === id); return ss.length ? ss.filter(isDone).length / ss.length : 0; }
 function alphaProg() { const ss = steps().filter(s => s.g); return ss.length ? ss.filter(isDone).length / ss.length : 0; }
 function curUnit() { const c = current(); return c ? (c.u ? c.u.id : c.g ? 0 : (steps().slice(0, c.n).reverse().find(s => s.u) || {u: {id: 0}}).u.id) : 99; }
 function nextInfo() { const c = current(); return c ? {label: `${c.sec} · ${A.plain(c.title)}`, href: '#studio', unit: c.u || null} : null; }
@@ -71,7 +72,7 @@ function frame(s, title, opt = {}) {
   A.app.innerHTML = `<div class="study">
     <div class="shead"><span class="ssec">${A.escT(A.st(opt.sec || (s ? s.sec : 'Ripasso')))}</span><span class="sp"></span><a href="#corso" class="small">Mappa del corso</a></div>
     <div class="sprog" title="${st.done} passi su ${st.total}"><i style="width:${st.total ? st.done / st.total * 100 : 0}%"></i></div>
-    <div class="small muted">${s ? `Passo ${s.n + 1} di ${st.total}` : `${st.done} passi fatti su ${st.total}`}${due ? ` · ${due} ${due === 1 ? 'voce' : 'voci'} da ripassare` : ''}${s && isDone(s) ? ' · già fatto' : ''}</div>
+    <div class="small muted">${s ? `Passo ${s.n + 1} di ${st.total}` : `${st.done} ${st.done === 1 ? "passo fatto" : "passi fatti"} su ${st.total}`}${due ? ` · ${due} ${due === 1 ? 'voce' : 'voci'} da ripassare` : ''}${s && isDone(s) ? ' · già fatto' : ''}</div>
     ${opt.sub ? `<div class="ssub">${A.esc(opt.sub)}</div>` : ''}
     <h1 class="stitle">${title}</h1>
     <div id="sbox"></div>
@@ -312,5 +313,5 @@ function route(h) {
   return false;
 }
 function init(api) { A = api; X = window.EXTRA; migrate(); }
-return {init, route, steps, current, unitProg, alphaProg, curUnit, nextInfo, stats};
+return {init, route, steps, current, unitProg, sceneProg, alphaProg, curUnit, nextInfo, stats};
 })();
