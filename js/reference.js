@@ -347,7 +347,7 @@ window.REF.push({
     "<p>Passato + <b>би</b> (dopo consonante) o <b>б</b> (dopo vocale). Я б хоті`в ка`ву. (Vorrei un caffè.) Я хоті`ла б чай. Якби` я мав час, я б пої`хав до Льво`ва. (Se avessi tempo, andrei a Leopoli.) Un solo modo copre condizionale e congiuntivo italiani: molto più semplice!</p>" +
 
     "<h3>Verbi riflessivi in -ся</h3>" +
-    "<p>Si coniugano normalmente e aggiungono -ся (dopo vocale anche -сь): вчи`тися (studiare, imparare): вчу`ся, вчи`шся, вчи`ться, вчи`мося, вчи`теся, вча`ться. Passato: вчи`вся, вчи`лася, вчи`лися. Pronuncia: -ться ≈ «c'c'a», -шся ≈ «s's'a».</p>" +
+    "<p>Si coniugano normalmente e aggiungono -ся (dopo vocale anche -сь): вчи`тися (studiare, imparare): вчу`ся, вчи`шся, вчи`ться, вчимо`ся, вчите`ся, вча`ться. Passato: вчи`вся, вчи`лася, вчи`лися. Pronuncia: -ться ≈ «c'c'a», -шся ≈ «s's'a».</p>" +
     "<div class='warn'><b>Attenzione</b>: -ся non coincide sempre con il «si» italiano. смія`тися (ridere), подо`батися (piacere), диви`тися (guardare) sono riflessivi in ucraino ma non in italiano; прокида`тися (svegliarsi) invece lo è in entrambe le lingue.</div>"
 });
 

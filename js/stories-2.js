@@ -29,7 +29,7 @@ STORIES.push(
     {who: "Тара`с", uk: "Ма`рко… А яки`й сього`дні день?", it: "Marco… e che giorno è oggi?"},
     {who: "Ма`рко", uk: "Понеді`лок, зві`сно!", it: "Lunedì, ovvio!"},
     {who: "Тара`с", uk: "Ні! Сього`дні неді`ля!", it: "No! Oggi è domenica!"},
-    {uk: "Ма`рко ду`має, по`тім смі`ється.", it: "Marco ci pensa, poi ride."},
+    {uk: "Ма`рко ду`має, по`тім сміє`ться.", it: "Marco ci pensa, poi ride."},
     {who: "Ма`рко", uk: "Ну що ж… Тоді` ході`мо ра`зом сні`дати!", it: "Beh… Allora andiamo a fare colazione insieme!"},
     {who: "Тара`с", uk: "Сні`дати? Ти ж ніко`ли не сні`даєш!", it: "Fare colazione? Ma tu non fai mai colazione!"},
     {who: "Ма`рко", uk: "У понеді`лок — ні. А в неді`лю — так! Я хо`чу си`рники.", it: "Il lunedì no. Ma la domenica sì! Voglio i syrnyky."},
@@ -48,7 +48,7 @@ STORIES.push(
     {uk: "де`сять хвили`н", it: "dieci minuti"},
     {uk: "бере`", it: "prende (бра`ти)"},
     {uk: "зві`сно", it: "certo, ovvio"},
-    {uk: "смі`ється", it: "ride (смія`тися)"},
+    {uk: "сміє`ться", it: "ride (смія`тися)"},
     {uk: "тоді`", it: "allora"},
     {uk: "си`рники", it: "syrnyky, frittelle di ricotta"}
   ],
@@ -87,7 +87,7 @@ STORIES.push(
     {who: "Оле`на", uk: "Ма`рко, я все зна`ю. Окса`на писа`ла про це вчо`ра.", it: "Marco, so tutto. Oksana ne ha scritto ieri."},
     {who: "Ма`рко", uk: "Що вона` писа`ла?", it: "Cosa ha scritto?"},
     {who: "Оле`на", uk: "Вона` писа`ла: «Це була` найкра`ща вечі`рка! Торі`к було` ну`дно, а цього` ра`зу — ду`же ве`село!»", it: "Ha scritto: «È stata la festa più bella! L'anno scorso era noioso, questa volta invece è stato divertentissimo!»"},
-    {uk: "Тепе`р Ма`рко теж смі`ється.", it: "Adesso anche Marco ride."},
+    {uk: "Тепе`р Ма`рко теж сміє`ться.", it: "Adesso anche Marco ride."},
     {who: "Ма`рко", uk: "А кіт? Що роби`в кіт?", it: "E il gatto? Cosa faceva il gatto?"},
     {who: "Оле`на", uk: "Кіт? Він їв торт, а по`тім до`вго спав.", it: "Il gatto? Ha mangiato la torta e poi ha dormito a lungo."},
     {who: "Оле`на", uk: "Мо`же, це був і його` день наро`дження!", it: "Forse era anche il suo compleanno!"}
@@ -427,7 +427,7 @@ STORIES.push(
     {uk: "Дру`гий подару`нок — від Окса`ни. Кни`жка… Лі`ни Косте`нко.", it: "Il secondo regalo è di Oksana. Un libro… di Lina Kostenko."},
     {who: "Оле`на", uk: "О… ще одна`! Ду`же ціка`во…", it: "Oh… un altro! Molto interessante…"},
     {uk: "Тре`тій подару`нок — від Ма`рка. Ма`рко ду`же хвилю`ється.", it: "Il terzo regalo è di Marco. Marco è molto agitato."},
-    {uk: "Оле`на відкрива`є і смі`ється. Зно`ву Лі`на Косте`нко!", it: "Olena lo apre e ride. Di nuovo Lina Kostenko!"},
+    {uk: "Оле`на відкрива`є і сміє`ться. Зно`ву Лі`на Косте`нко!", it: "Olena lo apre e ride. Di nuovo Lina Kostenko!"},
     {who: "Ма`рко", uk: "Тара`с і Окса`на ска`зали, що тобі` подо`бається Косте`нко!", it: "Taras e Oksana hanno detto che ti piace la Kostenko!"},
     {who: "Окса`на", uk: "Ой… Мені` це теж Тара`с сказа`в.", it: "Oh… Anche a me l'ha detto Taras."},
     {who: "Оле`на", uk: "Нічо`го! Тепе`р у ме`не три кни`жки. Одну` я дару`ю тобі`, Ма`рко.", it: "Non importa! Adesso ho tre libri. Uno lo regalo a te, Marco."},
@@ -544,7 +544,7 @@ STORIES.push(
     {who: "Оле`на", uk: "А що ти ба`чиш?", it: "E cosa vedi?"},
     {who: "Ма`рко", uk: "Перехре`стя, світлофо`р… і черво`ну кав'я`рню на розі`.", it: "Un incrocio, un semaforo… e un bar rosso all'angolo."},
     {who: "Оле`на", uk: "Ма`рко… Я тебе` ба`чу! Я навпро`ти, че`рез доро`гу!", it: "Marco… Ti vedo! Sono di fronte, dall'altra parte della strada!"},
-    {uk: "Ма`рко ди`виться: Оле`на стої`ть навпро`ти, по`руч з собо`ром, і смі`ється.", it: "Marco guarda: Olena è di fronte, accanto alla cattedrale, e ride."},
+    {uk: "Ма`рко ди`виться: Оле`на стої`ть навпро`ти, по`руч з собо`ром, і сміє`ться.", it: "Marco guarda: Olena è di fronte, accanto alla cattedrale, e ride."},
     {who: "Оле`на", uk: "Тепе`р ти купу`єш ка`ву і мені`!", it: "Adesso il caffè lo offri anche a me!"}
   ],
   gloss: [
@@ -592,7 +592,7 @@ STORIES.push(
     {uk: "Лу`ка ди`виться в розмо`вник і впе`внено ка`же:", it: "Luca guarda nel frasario e dice con sicurezza:"},
     {who: "Лу`ка", uk: "Да`йте, будь ла`ска, раху`нок!", it: "Mi dia il conto, per favore!"},
     {who: "Офіціа`нт", uk: "Раху`нок? Але` ви ще нічо`го не ї`ли…", it: "Il conto? Ma non avete ancora mangiato niente…"},
-    {uk: "К'я`ра смі`ється, а Лу`ка червоні`є.", it: "Chiara ride, e Luca arrossisce."},
+    {uk: "К'я`ра сміє`ться, а Лу`ка червоні`є.", it: "Chiara ride, e Luca arrossisce."},
     {who: "Ма`рко", uk: "Ви`бачте! Він хоті`в сказа`ти: да`йте, будь ла`ска, меню`.", it: "Ci scusi! Voleva dire: ci dia il menù, per favore."},
     {who: "Офіціа`нт", uk: "А, зрозумі`ло! Ось меню`. Ра`джу вам на`ші варе`ники і борщ.", it: "Ah, capito! Ecco il menù. Vi consiglio i nostri varenyky e il borsch."},
     {uk: "Дру`зі замовля`ють борщ, варе`ники і сала`т. Ї`жа ду`же смачна`.", it: "Gli amici ordinano borsch, varenyky e insalata. Il cibo è buonissimo."},
@@ -602,7 +602,7 @@ STORIES.push(
     {who: "Ма`рко", uk: "Так, зазвича`й де`сять відсо`тків.", it: "Sì, di solito il dieci per cento."},
     {uk: "Лу`ка дає` офіціа`нтові чайові` готі`вкою і ка`же з усмі`шкою:", it: "Luca dà la mancia in contanti al cameriere e dice con un sorriso:"},
     {who: "Лу`ка", uk: "Дя`кую! Ду`же сма`чно! Повторі`ть, будь ла`ска… все!", it: "Grazie! Buonissimo! Ripeta, per favore… tutto!"},
-    {uk: "Офіціа`нт смі`ється: «Прихо`дьте за`втра!»", it: "Il cameriere ride: «Tornate domani!»"}
+    {uk: "Офіціа`нт сміє`ться: «Прихо`дьте за`втра!»", it: "Il cameriere ride: «Tornate domani!»"}
   ],
   gloss: [
     {uk: "адміністра`торка", it: "la receptionist"},
