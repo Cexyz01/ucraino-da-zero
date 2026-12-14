@@ -1,0 +1,17 @@
+{
+  "name": "Ucraino da zero",
+  "short_name": "Ucraino",
+  "description": "Corso di ucraino per italiani: alfabeto, lezioni, scrittura con la Pencil, letture e ripasso. Funziona offline.",
+  "lang": "it",
+  "start_url": "./#oggi",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d1320",
+  "theme_color": "#0b3d91",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
