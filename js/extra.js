@@ -5,14 +5,14 @@ window.EXTRA = (() => {
 let A = null;
 const LTR = 'абвгґдеєжзиіїйклмнопрстуфхцчшщьюя';
 const IV = [0, 4, 20, 120, 600, 2880, 8640]; // minuti per scatola (Leitner) delle lettere
-const stories = () => (window.STORIES || []).filter(s => s && s.id).sort((a, b) => a.id - b.id);
-const packs = () => window.VOCAB_PLUS || [];
+let _st = null, _pk = null;
+const stories = () => _st || (_st = [...(window.STORIES || []), ...(window.UNITS_NEW || []).filter(u => u && u.story).map(u => Object.assign({id: u.id, unit: u.id}, u.story))].filter(s => s && s.id).sort((a, b) => a.id - b.id));
+const packs = () => _pk || (_pk = [...(window.FREQ_WORDS || []), ...(window.VOCAB_PLUS || [])]);
 
 /* ---------- stato ---------- */
 const W = () => { const S = A.S; if (!S.write) S.write = {L: {}, style: 'print', n: 0, ok: 0, words: 0}; return S.write; };
 const RD = () => A.S.stories || (A.S.stories = {});
 const PK = () => A.S.packs || (A.S.packs = {});
-const VO = () => A.S.volo || (A.S.volo = {i: 0, blocks: 0});
 
 /* ---------- frasi d'esempio ---------- */
 let exIdx = null;
@@ -44,7 +44,6 @@ function startClock() {
     if (now - lastAct < 120000 || speaking) {
       const S = A.S; S.time = S.time || {}; const d = A.today(); S.time[d] = (S.time[d] || 0) + 15; cont += 15;
       if (++tick % 4 === 0) A.save();
-      if (cont >= 25 * 60) { cont = 0; VO().blocks++; A.toast('25 minuti di studio: fai 5 minuti di pausa. Alzati, cammina nel corridoio, bevi un po\' d\'acqua.'); }
       const el = document.getElementById('vclock'); if (el) el.textContent = fmtT(S.time[d]);
     } else if (now - lastAct > 300000) cont = 0;
   }, 15000);
@@ -222,7 +221,7 @@ function runWrite(box, queue, opt = {}) {
     else if (!x._r && x.t !== 'new') { queue.splice(Math.min(3, queue.length), 0, {...x, _r: 1}); }
     upd();
     const fb = document.createElement('div'); fb.className = 'fb show ' + (ok ? 'ok' : 'bad');
-    fb.innerHTML = `<h4>${ok ? A.say('Моло`дець!') + ' <span class="small muted">bravo!</span>' : A.say('Ще раз!') + ' <span class="small muted">ancora una volta: la ritroverai tra poco</span>'}</h4>${info.html || ''}<div class="row" style="margin-top:10px">${info.override ? '<button class="btn ghost sm" id="ovr">Era giusta: il riconoscimento ha sbagliato</button>' : ''}<span class="sp"></span><button class="btn" id="cont">Continua ↵</button></div>`;
+    fb.innerHTML = `<h4>${ok ? 'Giusto.' : 'Non ancora. <span class="small muted">La ritroverai tra poco.</span>'}</h4>${info.html || ''}<div class="row" style="margin-top:10px">${info.override ? '<button class="btn ghost sm" id="ovr">Era giusta: il riconoscimento ha sbagliato</button>' : ''}<span class="sp"></span><button class="btn" id="cont">Continua ↵</button></div>`;
     exb.appendChild(fb);
     if (info.override) A.$('#ovr', fb).onclick = () => { info.override(); first++; const i = queue.findIndex(q => q._r && q.ch === x.ch && q.t === x.t); if (i >= 0) queue.splice(i, 1); fb.className = 'fb show ok'; A.$('#ovr', fb).remove(); A.toast('Segnata come giusta'); };
     let gone = false; const go = () => { if (!gone) { gone = true; next(); } };
@@ -279,19 +278,19 @@ function vScrittura() {
 /* =====================================================================
    LETTURE GRADUATE
    ===================================================================== */
-const tokens = (uk, gi) => A.escT(A.st(uk)).replace(/[А-ЩЬЮЯЄІЇҐа-щьюяєіїґ][А-ЩЬЮЯЄІЇҐа-щьюяєіїґ'’ʼ́-]*/g, m => `<span class="tw" data-w="${A.esc(A.plain(m))}" data-g="${gi}">${m}</span>`);
-function curUnit() { const nx = A.nextStep(); return nx && nx.unit ? nx.unit.id : (nx ? 0 : 99); }
+const tokens = (uk, gi) => A.escT(A.st(uk)).replace(/[А-ЩЬЮЯЄІЇҐа-щьюяєіїґ][А-ЩЬЮЯЄІЇҐа-щьюяєіїґ'’ʼ́-]*/g, m => `<span class="tk" data-w="${A.esc(A.plain(m))}" data-g="${gi}">${m}</span>`);
+function curUnit() { return window.PATH ? PATH.curUnit() : 99; }
 function vLetture() {
   const L = stories(), r = RD(), cu = curUnit();
   A.app.innerHTML = `<h1>Letture</h1><p class="lead">Brevi storie con gli stessi personaggi, una per unità. Leggere e ascoltare testi che capisci quasi del tutto (input comprensibile) è il modo più naturale per fissare parole e grammatica nel loro contesto.</p>
   <div class="tip"><b>Come leggere.</b> 1) Ascolta la storia guardando il testo. 2) Rileggila ad alta voce: tocca una parola per sentirla e vederne il significato, tocca il pulsante a fianco di una riga per la traduzione. 3) Rispondi alle domande. 4) Fai il dettato. Ogni storia si sblocca idealmente dopo la sua unità, ma puoi leggerle quando vuoi.</div>
   ${L.length ? `<div class="units" style="margin-top:18px">${L.map(s => { const d = r[s.id]; const rec = s.unit <= cu; return `<a class="unit ${d && d.done ? 'done' : ''}" href="#lettura-${s.id}"><div class="num">${s.id}</div><div><div class="t">${A.escT(A.st(s.title))} <span class="muted" style="font-weight:400">· ${A.esc(s.titleIt)}</span></div><div class="s">${A.esc(s.intro || '')} <span class="muted">· dopo l'unità ${s.unit}${rec ? '' : ' (più avanti)'}${d && d.best != null ? ` · domande ${Math.round(d.best * 100)}%` : ''}</span></div></div><div class="bar"><i style="width:${d && d.done ? 100 : d ? 50 : 0}%"></i></div></a>`; }).join('')}</div>` : '<p class="muted">Le letture non sono state caricate.</p>'}`;
 }
-function vLettura(id) {
+function vLettura(id, root, opt = {}) {
   const s = stories().find(x => x.id === id); if (!s) { vLetture(); return; }
   const r = RD(); r[s.id] = r[s.id] || {done: false}; A.save();
-  const all = stories(), i = all.indexOf(s), prev = all[i - 1], nxt = all[i + 1];
-  A.app.innerHTML = `<p class="small muted"><a href="#letture">Letture</a> › Storia ${s.id} · dopo l'unità ${s.unit}</p><h1>${A.say(s.title)}</h1><p class="lead">${A.esc(s.titleIt)}. ${A.esc(s.intro || '')}</p>
+  const all = stories(), i = all.indexOf(s), prev = root ? null : all[i - 1], nxt = root ? null : all[i + 1];
+  (root || A.app).innerHTML = `${root ? `<p class="lead"><b>${A.esc(s.titleIt)}${/[.!?]$/.test(s.titleIt) ? '' : '.'}</b> ${A.esc(s.intro || '')}</p><div class="tip" style="margin-bottom:14px">Prima ascolta la storia seguendo il testo. Poi rileggila ad alta voce: tocca una parola che non conosci per vederne il significato, tocca IT per la traduzione di una riga. Infine rispondi alle domande.</div>` : `<p class="small muted"><a href="#letture">Letture</a> › Storia ${s.id} · dopo l'unità ${s.unit}</p><h1>${A.say(s.title)}</h1><p class="lead">${A.esc(s.titleIt)}${/[.!?]$/.test(s.titleIt) ? '' : '.'} ${A.esc(s.intro || '')}</p>`}
   <div class="row" style="margin-bottom:14px"><button class="btn y sm" id="pa">${A.SPK} Ascolta la storia</button><button class="btn ghost sm" id="ps">Lento con pause (shadowing)</button><button class="btn ghost sm" id="ht">Mostra tutte le traduzioni</button></div>
   <div class="lines story" id="sl">${s.lines.map((l, k) => `<div class="line" data-i="${k}"><div class="who">${A.escT(A.st(l.who || ''))}</div><div><div class="uk">${tokens(l.uk, s.id)}</div>${A.S.settings.translit ? `<div class="tr">${A.escT(A.tr(l.uk))}</div>` : ''}<div class="it">${A.escT(l.it)}</div></div><div class="lbtn">${A.spk(l.uk)}<button class="spk tt" data-tt="${k}" aria-label="Traduzione">IT</button></div></div>`).join('')}</div>
   <div class="grid2" style="margin-top:24px"><div class="card plain"><h3>Parole chiave</h3><div class="words" style="grid-template-columns:1fr">${(s.gloss || []).map(g => `<div class="w">${A.spk(g.uk)}<div><span class="uk">${A.say(g.uk)}</span>${A.trl(g.uk)}<span class="it">${A.escT(A.st(g.it))}</span></div></div>`).join('')}</div><button class="btn ghost sm" id="ga" style="margin-top:10px">Aggiungi al ripasso</button></div>
@@ -308,13 +307,14 @@ function vLettura(id) {
     const qs = (s.questions || []).map(q => ({kind: 'choice', label: 'Comprensione', prompt: A.rich(A.escT(A.st(q.q))), options: q.options.map((o, k) => ({html: A.escT(A.st(o)), ok: k === q.answer}))}));
     const cand = s.lines.filter(l => { const n = A.plain(l.uk).split(/\s+/).length; return n >= 3 && n <= 9; });
     const dict = A.pick(cand.length ? cand : s.lines, 3).map(l => ({kind: 'order', prompt: `<button class="btn y sm" data-say="${A.esc(A.plain(l.uk))}">${A.SPK} Ascolta</button> <span class="small muted">${A.escT(l.it)}</span>`, answer: A.plain(l.uk)}));
-    A.runner(A.$('#sq'), qs.concat(dict), {title: 'Storia ' + s.id, xp: 2, onQuit: () => vLettura(id),
+    A.runner(A.$('#sq'), qs.concat(dict), {title: 'Storia ' + s.id, xp: 2, onQuit: () => vLettura(id, root, opt),
       onDone: (sc, rb) => {
         const st = RD()[s.id]; st.best = Math.max(st.best || 0, sc);
-        if (!st.done && sc >= 0.6) { st.done = true; A.addXP(15); A.addCards(s.gloss || [], 'st' + s.id); A.toast('Storia completata: le parole chiave sono nel ripasso'); }
+        if (!st.done && sc >= 0.6) { st.done = true; A.addCards(s.gloss || [], 'st' + s.id, 10); A.toast('Le parole chiave della storia sono nel ripasso'); }
         A.save();
-        rb.innerHTML = `<button class="btn ghost" id="rq">Rifai</button>${nxt ? `<a class="btn" href="#lettura-${nxt.id}">Storia ${nxt.id} →</a>` : ''}`;
-        A.$('#rq').onclick = () => vLettura(id);
+        rb.innerHTML = `<button class="btn ghost" id="rq">Rileggi e rifai</button>${nxt ? `<a class="btn" href="#lettura-${nxt.id}">Storia ${nxt.id} →</a>` : ''}`;
+        A.$('#rq').onclick = () => vLettura(id, root, opt);
+        if (opt.onDone) opt.onDone(sc);
       }});
   };
 }
@@ -339,8 +339,8 @@ function wordPop(el) {
 function vParole() {
   const P = packs(), st = PK();
   const inDeck = p => (p.words || []).filter(w => A.S.cards[A.norm(w.uk)]).length;
-  A.app.innerHTML = `<h1>Parole in contesto</h1><p class="lead">${P.reduce((a, p) => a + (p.words || []).length, 0)} parole frequenti in più rispetto al corso, divise per tema. Ognuna ha una frase d'esempio: le parole si ricordano meglio dentro una frase che da sole.</p>
-  ${P.length ? `<div class="lessons" style="margin-top:18px">${P.map(p => { const n = inDeck(p), t = (p.words || []).length; return `<a class="lesson ${n >= t && t ? 'done' : ''}" href="#pacco-${A.esc(p.id)}"><div class="small muted">${t} parole${n ? ` · ${n} nel ripasso` : ''}${st[p.id] && st[p.id].best != null ? ` · esercizi ${Math.round(st[p.id].best * 100)}%` : ''}</div><div class="glyphs" style="font-size:22px">${(p.words || []).slice(0, 4).map(w => w.pic || '').join(' ')}</div><b>${A.esc(p.title)}</b><div class="small muted">${A.escT((p.words || []).slice(0, 4).map(w => A.plain(w.uk)).join(', '))}…</div></a>`; }).join('')}</div>` : '<p class="muted">Le parole extra non sono state caricate.</p>'}`;
+  A.app.innerHTML = `<h1>Lessico</h1><p class="lead">${P.reduce((a, p) => a + (p.words || []).length, 0)} parole oltre a quelle delle unità: prima il lessico più frequente della lingua (le parole che coprono la maggior parte di ciò che senti e leggi), poi i gruppi per tema. Ogni parola ha una frase d'esempio. Nel percorso guidato questi gruppi arrivano da soli, tra un'unità e l'altra; qui puoi consultarli o studiarli in anticipo.</p>
+  ${P.length ? `<div class="lessons" style="margin-top:18px">${P.map(p => { const n = inDeck(p), t = (p.words || []).length; return `<a class="lesson ${n >= t && t ? 'done' : ''}" href="#pacco-${A.esc(p.id)}"><div class="small muted">${t} parole${n ? ` · ${n} nel ripasso` : ''}${st[p.id] && st[p.id].best != null ? ` · esercizi ${Math.round(st[p.id].best * 100)}%` : ''}</div><b>${A.esc(p.title)}</b><div class="small muted">${A.escT((p.words || []).slice(0, 4).map(w => A.plain(w.uk)).join(', '))}…</div></a>`; }).join('')}</div>` : '<p class="muted">Le parole extra non sono state caricate.</p>'}`;
 }
 function cloze(w, pool) {
   const e = example(w); if (!e) return null;
@@ -358,10 +358,10 @@ function vPacco(id) {
   const p = packs().find(x => String(x.id) === String(id)); if (!p) { vParole(); return; }
   const words = p.words || [], all = packs().flatMap(x => x.words || []);
   const ps = packs(), i = ps.indexOf(p), nxt = ps[i + 1];
-  A.app.innerHTML = `<p class="small muted"><a href="#parole">Parole in contesto</a> › ${A.esc(p.title)}</p><h1>${A.esc(p.title)}</h1>
+  A.app.innerHTML = `<p class="small muted"><a href="#parole">Lessico</a> ›${A.esc(p.title)}</p><h1>${A.esc(p.title)}</h1>
   <div class="row" style="margin-bottom:14px"><button class="btn ghost sm" id="pa">${A.SPK} Ascolta parole e frasi</button><button class="btn ghost sm" id="fl">Schede</button><button class="btn y sm" id="ex">Esercizi</button><button class="btn ghost sm" id="ad">Aggiungi al ripasso</button></div>
   <div id="pbox"></div>
-  <div class="words wide" id="wl">${words.map(w => `<div class="w">${A.spk(w.uk)}<div>${w.pic ? `<span class="pic" aria-hidden="true">${w.pic}</span>` : ''}<span class="uk">${A.say(w.uk)}</span>${A.trl(w.uk)}<span class="it">${A.escT(w.it)}</span>${w.ex ? `<span class="exs">${A.say(w.ex.uk)} <span class="muted">${A.escT(w.ex.it)}</span></span>` : ''}</div></div>`).join('')}</div>
+  <div class="words wide" id="wl">${words.map(w => `<div class="w">${A.spk(w.uk)}<div><span class="uk">${A.say(w.uk)}</span>${A.trl(w.uk)}<span class="it">${A.escT(w.it)}</span>${w.ex ? `<span class="exs">${A.say(w.ex.uk)} <span class="muted">${A.escT(w.ex.it)}</span></span>` : ''}</div></div>`).join('')}</div>
   <div class="row" style="margin-top:30px"><span class="sp"></span>${nxt ? `<a href="#pacco-${A.esc(nxt.id)}">${A.esc(nxt.title)} →</a>` : ''}</div>`;
   const ws = A.$$('#wl .w');
   A.$('#pa').onclick = () => { const seq = []; words.forEach(w => { seq.push(w.uk); if (w.ex) seq.push(w.ex.uk); }); A.TTS.seq(seq, k => { ws.forEach(x => x.style.outline = ''); if (k >= 0) { const wi = words.findIndex((w, j) => { let c = 0; for (let q = 0; q < j; q++) c += words[q].ex ? 2 : 1; return k >= c && k < c + (w.ex ? 2 : 1); }); if (ws[wi]) { ws[wi].style.outline = '3px solid #ffd500'; ws[wi].scrollIntoView({block: 'nearest', behavior: 'smooth'}); } } }, 600); };
@@ -381,41 +381,6 @@ function vPacco(id) {
   };
 }
 
-/* =====================================================================
-   MODALITÀ VOLO: blocchi di 25 minuti che alternano le attività
-   ===================================================================== */
-function activities() {
-  const due = A.dueIds().length, nx = A.nextStep(), cu = curUnit(), r = RD();
-  const story = stories().find(s => !(r[s.id] && r[s.id].done) && s.unit <= Math.max(1, cu)) || stories().find(s => !(r[s.id] && r[s.id].done));
-  const pk = packs().find(p => (p.words || []).some(w => !A.S.cards[A.norm(w.uk)]));
-  const wl = W(), wdue = lettersInOrder().filter(c => wl.L[c] && wl.L[c].due <= Date.now()).length, wnew = lettersInOrder().filter(c => !wl.L[c]).length;
-  return [
-    {k: 'ripasso', t: 'Ripasso dilazionato', d: due ? `${due} carte in scadenza: è la priorità, ricordare costa meno che reimparare.` : 'Nessuna carta in scadenza adesso: salta pure.', href: '#ripasso', ok: due > 0},
-    {k: 'lezione', t: 'Nuova lezione', d: nx ? nx.label : 'Corso completato!', href: nx ? nx.href : '#corso', ok: !!nx},
-    {k: 'scrittura', t: 'Scrittura con la Pencil', d: wnew ? `${wnew} forme di lettere ancora da imparare, ${wdue} da ripassare.` : `${wdue} lettere da ripassare e dettati di parole.`, href: '#scrittura', ok: true, auto: 'letters'},
-    {k: 'lettura', t: 'Lettura e ascolto', d: story ? `Storia ${story.id}: ${A.plain(story.title)} · ${story.titleIt}` : 'Tutte le storie lette: riascoltale in modalità lenta.', href: story ? '#lettura-' + story.id : '#letture', ok: !!stories().length},
-    {k: 'parole', t: 'Parole in contesto', d: pk ? `${pk.title}: ${(pk.words || []).length} parole con frasi d'esempio.` : 'Tutti i mazzi aggiunti al ripasso.', href: pk ? '#pacco-' + pk.id : '#parole', ok: !!pk}
-  ];
-}
-function vVolo() {
-  const v = VO(), acts = activities(), S = A.S;
-  let i = v.i % acts.length, guard = 0;
-  while (!acts[i].ok && guard++ < acts.length) i = (i + 1) % acts.length;
-  const cur = acts[i], tot = totalT(), today = (S.time || {})[A.today()] || 0, goalH = 60;
-  A.app.innerHTML = `<h1>In volo</h1><p class="lead">Studio a blocchi di circa 25 minuti, alternando ripasso, lezioni, scrittura, lettura e vocabolario. Alternare le attività (interleaving) e distanziare i ripassi fa ricordare di più che ripetere la stessa cosa per ore.</p>
-  <div class="tiles"><div class="tile"><b id="vclock">${fmtT(today)}</b><span>di studio oggi</span></div><div class="tile"><b>${fmtT(tot)}</b><span>in totale</span></div><div class="tile"><b>${Object.keys(S.cards).length}</b><span>parole e frasi nel mazzo</span></div><div class="tile"><b>${v.blocks}</b><span>blocchi da 25 minuti</span></div></div>
-  <div class="row small"><b>Verso le ${goalH} ore</b><span class="sp"></span><span>${(tot / 3600).toFixed(1)} h</span></div><div class="goal" style="margin:6px 0 22px"><i style="width:${Math.min(100, tot / 36 / goalH)}%"></i></div>
-  <div class="card now-act"><div class="small muted">Prossimo blocco · ${A.esc(String(i + 1))} di ${acts.length}</div><h2 style="margin:4px 0">${A.esc(cur.t)}</h2><p>${A.esc(cur.d)}</p><div class="row"><a class="btn y" href="${cur.href}" id="vgo">Inizia</a><button class="btn ghost" id="vskip">Salta, il prossimo</button></div></div>
-  <h2 style="margin-top:28px">Il giro completo</h2>
-  <div class="sched vsched">${acts.map((a, k) => `<div class="it ${k === i ? 'on' : ''}"><div class="h">${k + 1}</div><div><b>${A.esc(a.t)}</b> <span class="small muted">· ${A.esc(a.d)}</span></div><a class="btn ghost sm" href="${a.href}" data-act="${k}">Vai</a></div>`).join('')}</div>
-  <div class="grid2" style="margin-top:28px"><div class="card plain"><h3>Prima di partire</h3><ul class="small" style="padding-left:1.1em;margin:0"><li>Apri l'app una volta con la rete e aggiungila alla schermata Home: poi funziona anche in modalità aereo.</li><li>Scarica la voce ucraina <b>Lesya</b> (Impostazioni › Accessibilità › Contenuti letti › Voci › Ucraino).</li><li>Porta le cuffie: ascolta e ripeti sottovoce (shadowing).</li><li>Il progresso resta sull'iPad: ogni tanto copia il backup da Progressi.</li></ul></div>
-  <div class="card plain"><h3>Ogni 25 minuti</h3><p class="small">L'app ti avvisa: alzati, cammina, bevi. Dopo la pausa ricordi meglio e in un volo lungo muoverti fa bene alla circolazione. Dormi quando puoi: il sonno consolida quello che hai studiato.</p></div></div>`;
-  const go = k => { VO().i = k + 1; A.save(); if (acts[k].auto) autostart = acts[k].auto; };
-  A.$('#vgo').onclick = () => go(i);
-  A.$('#vskip').onclick = () => { VO().i = i + 1; A.save(); vVolo(); };
-  A.$$('[data-act]').forEach(a => a.onclick = () => go(+a.dataset.act));
-}
-
 /* ---------- integrazione ---------- */
 function route(h) {
   let m;
@@ -424,14 +389,13 @@ function route(h) {
   else if ((m = h.match(/^lettura-(\d+)$/))) vLettura(+m[1]);
   else if (h === 'parole') vParole();
   else if ((m = h.match(/^pacco-([\w-]+)$/))) vPacco(m[1]);
-  else if (h === 'volo') vVolo();
   else return false;
   return true;
 }
 function init(api) {
   A = api;
-  document.addEventListener('click', e => { const t = e.target.closest('.tw'); if (t) { e.stopPropagation(); wordPop(t); } }, true);
+  document.addEventListener('click', e => { const t = e.target.closest('.tk'); if (t) { e.stopPropagation(); wordPop(t); } }, true);
   startClock();
 }
-return {init, route, example};
+return {init, route, example, lookup, WR, runWrite, stories, packs, storyView: vLettura, introduce, writableWords, W, info, cloze, totalT, fmtT};
 })();

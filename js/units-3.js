@@ -395,7 +395,7 @@ UNITS.push(
     },
     {
       title: "Stati d'animo, dovere e permesso",
-      html: "<p>Molti stati si esprimono con <b>dativo + avverbio in -о</b>, letteralmente «a me è freddo»:</p><ul><li>Мені` хо`лодно / жа`рко = ho freddo / ho caldo</li><li>Мені` су`мно / ве`село / ну`дно / ціка`во = sono triste / mi diverto / mi annoio / mi interessa</li></ul><p>Non dire «Я хо`лодний»: significherebbe «sono una persona fredda»!</p><p>Allo stesso modo: <b>dativo + тре`ба / потрі`бно / мо`жна / не мо`жна + infinito</b>:</p><ul><li>Мені` тре`ба працюва`ти. = Devo lavorare.</li><li>Тобі` мо`жна відпочива`ти. = Puoi riposarti.</li><li>Тут не мо`жна пали`ти. = Qui è vietato fumare.</li></ul><p>E finalmente capisci Мені` два`дцять ро`ків: «a me (sono) vent'anni»!</p>"
+      html: "<p>Molti stati si esprimono con <b>dativo + avverbio in -о</b>, letteralmente «a me è freddo»:</p><ul><li>Мені` хо`лодно / жа`рко = ho freddo / ho caldo</li><li>Мені` су`мно / ве`село / ну`дно / ціка`во = sono triste / mi diverto / mi annoio / mi interessa</li></ul><p>Non dire «Я холо`дний»: significherebbe «sono una persona fredda»!</p><p>Allo stesso modo: <b>dativo + тре`ба / потрі`бно / мо`жна / не мо`жна + infinito</b>:</p><ul><li>Мені` тре`ба працюва`ти. = Devo lavorare.</li><li>Тобі` мо`жна відпочива`ти. = Puoi riposarti.</li><li>Тут не мо`жна пали`ти. = Qui è vietato fumare.</li></ul><p>E finalmente capisci Мені` два`дцять ро`ків: «a me (sono) vent'anni»!</p>"
     },
     {
       title: "Il dativo dei nomi (singolare)",
@@ -411,7 +411,7 @@ UNITS.push(
       ]}
     }
   ],
-  culture: "<p>In Ucraina, come in tutta l'area slava orientale, i fiori si regalano in <b>numero dispari</b> (3, 5, 7…). Il numero pari è riservato ai funerali e alla commemorazione dei defunti: è uno degli errori più imbarazzanti che uno straniero possa fare!</p><p>Ai compleanni e nelle feste si canta spesso «Многа`я лі`та», «molti anni», un augurio di lunga vita. E quando qualcuno ti ringrazia per il cibo, rispondi: На здоро`в'я! («alla salute!»).</p>",
+  culture: "<p>In Ucraina, come in tutta l'area slava orientale, i fiori si regalano in <b>numero dispari</b> (3, 5, 7…). Il numero pari è riservato ai funerali e alla commemorazione dei defunti: è uno degli errori più imbarazzanti che uno straniero possa fare!</p><p>Ai compleanni e nelle feste si canta spesso «Мно`гая лі`та», «molti anni», un augurio di lunga vita. E quando qualcuno ti ringrazia per il cibo, rispondi: На здоро`в'я! («alla salute!»).</p>",
   drills: [
     {type:"choice", q:"___ подо`бається ка`ва. (a me)", options:["Мені`","Я","Мене`"], answer:0, explain:"Chi prova piacere va al dativo: мені`."},
     {type:"choice", q:"Мені` ___ кві`ти.", options:["подо`баються","подо`бається"], answer:0, explain:"Кві`ти è plurale → подо`баються, come «mi piacciono»."},
@@ -421,7 +421,7 @@ UNITS.push(
     {type:"fill", q:"Я телефону`ю бра`т___.", hint:"dativo maschile", answer:"ові", accept:["ові","у"], explain:"Бра`тові (o бра`ту)."},
     {type:"choice", q:"Мені` ___ йти.", options:["тре`ба","хо`чу","мо`жу"], answer:0, explain:"Con il dativo мені` serve una parola impersonale: тре`ба."},
     {type:"choice", q:"Тут не ___ пали`ти.", options:["мо`жна","мо`жу","мо`жеш"], answer:0, explain:"Не мо`жна = è vietato."},
-    {type:"choice", q:"Ho freddo.", options:["Мені` хо`лодно.","Я хо`лодний.","Я хо`лодно."], answer:0, explain:"«Я хо`лодний» = sono (una persona) freddo!"},
+    {type:"choice", q:"Ho freddo.", options:["Мені` хо`лодно.","Я холо`дний.","Я хо`лодно."], answer:0, explain:"«Я холо`дний» = sono (una persona) freddo!"},
     {type:"order", it:"Mi piace molto l'Ucraina.", answer:"Мені` ду`же подо`бається Украї`на"},
     {type:"order", it:"Domani ti chiamo.", answer:"За`втра я подзвоню` тобі`"},
     {type:"translate", it:"Mi annoio.", answer:["Мені` ну`дно."]},
@@ -537,7 +537,7 @@ UNITS.push(
   titleIt: "In città: chiedere e dare indicazioni",
   goal: "Chiedere la strada, capire le indicazioni e orientarti in una città ucraina.",
   words: [
-    {uk:"право`руч", it:"a destra"},
+    {uk:"пра`воруч", it:"a destra"},
     {uk:"лі`воруч", it:"a sinistra"},
     {uk:"пря`мо", it:"dritto"},
     {uk:"навпро`ти", it:"di fronte (a) (+ gen.)"},
@@ -561,7 +561,7 @@ UNITS.push(
   phrases: [
     {uk:"Ви`бачте, як дійти` до вокза`лу?", it:"Mi scusi, come si arriva (a piedi) alla stazione?"},
     {uk:"Де знахо`диться музе`й?", it:"Dove si trova il museo?"},
-    {uk:"Іді`ть пря`мо, по`тім право`руч.", it:"Vada dritto, poi a destra."},
+    {uk:"Іді`ть пря`мо, по`тім пра`воруч.", it:"Vada dritto, poi a destra."},
     {uk:"Поверні`ть лі`воруч на дру`гому перехре`сті.", it:"Giri a sinistra al secondo incrocio."},
     {uk:"Це дале`ко?", it:"È lontano?"},
     {uk:"Ні, це бли`зько, п'ять хвили`н пі`шки.", it:"No, è vicino, cinque minuti a piedi."},
@@ -575,8 +575,8 @@ UNITS.push(
     lines: [
       {who:"Ма`рко", uk:"Ви`бачте, будь ла`ска! Я заблука`в. Як дійти` до пло`щі Ри`нок?", it:"Mi scusi! Mi sono perso. Come arrivo a piazza Rynok?"},
       {who:"Жі`нка", uk:"Це недале`ко. Іді`ть пря`мо до перехре`стя.", it:"Non è lontano. Vada dritto fino all'incrocio."},
-      {who:"Жі`нка", uk:"Там поверні`ть право`руч і йді`ть до кінця` ву`лиці.", it:"Lì giri a destra e vada fino in fondo alla via."},
-      {who:"Ма`рко", uk:"А пло`ща бу`де лі`воруч чи право`руч?", it:"E la piazza sarà a sinistra o a destra?"},
+      {who:"Жі`нка", uk:"Там поверні`ть пра`воруч і йді`ть до кінця` ву`лиці.", it:"Lì giri a destra e vada fino in fondo alla via."},
+      {who:"Ма`рко", uk:"А пло`ща бу`де лі`воруч чи пра`воруч?", it:"E la piazza sarà a sinistra o a destra?"},
       {who:"Жі`нка", uk:"Лі`воруч. Ви поба`чите ра`тушу.", it:"A sinistra. Vedrà il municipio."},
       {who:"Ма`рко", uk:"Це дале`ко?", it:"È lontano?"},
       {who:"Жі`нка", uk:"Ні, п'ять хвили`н пі`шки.", it:"No, cinque minuti a piedi."},
@@ -587,7 +587,7 @@ UNITS.push(
   grammar: [
     {
       title: "Le parole delle indicazioni",
-      html: "<p>Le indicazioni si danno con l'imperativo cortese (forma ви), che studierai bene nell'unità 23. Per ora imparale come blocchi pronti:</p><ul><li>Іді`ть пря`мо. = Vada dritto.</li><li>Поверні`ть право`руч / лі`воруч. = Giri a destra / a sinistra.</li><li>Перейді`ть ву`лицю. = Attraversi la strada.</li></ul><p>Trucco per право`руч / лі`воруч: dentro c'è рука` (mano): «dalla mano destra / sinistra». E пра`вий = destro, лі`вий = sinistro.</p><p><b>Як дійти`?</b> = come arrivo a piedi; <b>Як дої`хати?</b> = come arrivo con un mezzo. Entrambi vogliono до + genitivo: до вокза`лу, до аеропо`рту.</p>"
+      html: "<p>Le indicazioni si danno con l'imperativo cortese (forma ви), che studierai bene nell'unità 23. Per ora imparale come blocchi pronti:</p><ul><li>Іді`ть пря`мо. = Vada dritto.</li><li>Поверні`ть пра`воруч / лі`воруч. = Giri a destra / a sinistra.</li><li>Перейді`ть ву`лицю. = Attraversi la strada.</li></ul><p>Trucco per пра`воруч / лі`воруч: dentro c'è рука` (mano): «dalla mano destra / sinistra». E пра`вий = destro, лі`вий = sinistro.</p><p><b>Як дійти`?</b> = come arrivo a piedi; <b>Як дої`хати?</b> = come arrivo con un mezzo. Entrambi vogliono до + genitivo: до вокза`лу, до аеропо`рту.</p>"
     },
     {
       title: "I numeri ordinali",
@@ -627,8 +627,8 @@ UNITS.push(
   ],
   culture: "<p>Il centro storico di <b>Leopoli (Львів)</b> è patrimonio UNESCO dal 1998: il suo cuore è la пло`ща Ри`нок, con il municipio (ра`туша) al centro e case colorate di mercanti tutto intorno. A Kyiv, la cattedrale di Santa Sofia (Софі`йський собо`р) e il monastero delle Grotte (Ки`єво-Пече`рська ла`вра) sono patrimonio UNESCO dal 1990.</p><p>Molte vie in Ucraina hanno cambiato nome negli ultimi anni, per togliere nomi sovietici e russi: se una mappa vecchia non corrisponde ai cartelli, è normale. Chiedi pure: Де знахо`диться…? Gli ucraini sono molto disponibili con chi prova a parlare la loro lingua.</p>",
   drills: [
-    {type:"choice", q:"«A destra» si dice…", options:["право`руч","лі`воруч","пря`мо"], answer:0},
-    {type:"choice", q:"Іді`ть ___, по`тім право`руч.", options:["пря`мо","навпро`ти","по`руч"], answer:0, explain:"Іді`ть пря`мо = vada dritto."},
+    {type:"choice", q:"«A destra» si dice…", options:["пра`воруч","лі`воруч","пря`мо"], answer:0},
+    {type:"choice", q:"Іді`ть ___, по`тім пра`воруч.", options:["пря`мо","навпро`ти","по`руч"], answer:0, explain:"Іді`ть пря`мо = vada dritto."},
     {type:"choice", q:"Музе`й навпро`ти ___.", options:["собо`ру","собо`р","собо`ром"], answer:0, explain:"Навпро`ти vuole il genitivo: собо`ру."},
     {type:"choice", q:"Як дійти` до ___?", options:["вокза`лу","вокза`л","вокза`лі"], answer:0, explain:"До + genitivo: вокза`лу."},
     {type:"fill", q:"Поверні`ть на дру`г___ перехре`сті.", hint:"locativo dell'aggettivo (n.)", answer:"ому", accept:["ому"], explain:"На дру`гому перехре`сті: l'ordinale si declina come un aggettivo."},
@@ -642,7 +642,7 @@ UNITS.push(
     {type:"translate", it:"Mi sono perso.", answer:["Я заблука`в.","Я заблука`ла."]},
     {type:"translate", it:"Di niente! (risposta a «grazie»)", answer:["Нема` за що!","Нема` за що."]}
   ],
-  mission: "Apri una mappa di Leopoli o di Kyiv. Scegli un percorso dalla stazione (вокза`л) a un museo o a una piazza e descrivilo in 4-5 frasi con пря`мо, право`руч, лі`воруч, на … перехре`сті. Registrati mentre lo leggi come se lo stessi spiegando a un turista."
+  mission: "Apri una mappa di Leopoli o di Kyiv. Scegli un percorso dalla stazione (вокза`л) a un museo o a una piazza e descrivilo in 4-5 frasi con пря`мо, пра`воруч, лі`воруч, на … перехре`сті. Registrati mentre lo leggi come se lo stessi spiegando a un turista."
 },
 
 /* ===================== UNITÀ 23 ===================== */
@@ -658,7 +658,7 @@ UNITS.push(
     {uk:"да`йте", it:"dia / date"},
     {uk:"сіда`йте", it:"si sieda / sedetevi"},
     {uk:"зачека`йте", it:"aspetti / aspettate"},
-    {uk:"говорі`ть повільні`ше", it:"parli più lentamente"},
+    {uk:"говорі`ть пові`льніше", it:"parli più lentamente"},
     {uk:"ході`мо", it:"andiamo!"},
     {uk:"раху`нок", it:"conto (m.)"},
     {uk:"но`мер", it:"numero; camera d'albergo (m.)"},
@@ -673,14 +673,14 @@ UNITS.push(
   ],
   phrases: [
     {uk:"Повторі`ть, будь ла`ска.", it:"Ripeta, per favore."},
-    {uk:"Говорі`ть повільні`ше, будь ла`ска.", it:"Parli più lentamente, per favore."},
+    {uk:"Говорі`ть пові`льніше, будь ла`ска.", it:"Parli più lentamente, per favore."},
     {uk:"Мо`жна раху`нок?", it:"Il conto, per favore. (lett. «Si può il conto?»)"},
-    {uk:"Мо`жна опла`тити ка`рткою?", it:"Posso pagare con la carta?"},
+    {uk:"Мо`жна оплати`ти ка`рткою?", it:"Posso pagare con la carta?"},
     {uk:"Чи не могли` б ви допомогти`?", it:"Potrebbe aiutarmi?"},
     {uk:"У ме`не бронюва`ння на ім'я` Ро`ссі.", it:"Ho una prenotazione a nome Rossi."},
     {uk:"Да`йте, будь ла`ска, меню`.", it:"Mi dia il menù, per favore."},
     {uk:"Зачека`йте хвили`нку!", it:"Aspetti un attimo!"},
-    {uk:"Хо`дімо!", it:"Andiamo!"}
+    {uk:"Ході`мо!", it:"Andiamo!"}
   ],
   dialogue: {
     title: "Alla reception dell'albergo",
@@ -688,7 +688,7 @@ UNITS.push(
       {who:"Адміністра`тор", uk:"До`брий ве`чір! Чим мо`жу допомогти`?", it:"Buonasera! Come posso aiutarla?"},
       {who:"Джу`лія", uk:"До`брий ве`чір. У ме`не бронюва`ння на ім'я` Ро`ссі.", it:"Buonasera. Ho una prenotazione a nome Rossi."},
       {who:"Адміністра`тор", uk:"Так, ось. Да`йте, будь ла`ска, ваш па`спорт.", it:"Sì, eccola. Mi dia il suo passaporto, per favore."},
-      {who:"Джу`лія", uk:"Ось, будь ла`ска. Ви`бачте, говорі`ть повільні`ше, я ще пога`но розумі`ю украї`нську.", it:"Ecco. Mi scusi, parli più lentamente, capisco ancora male l'ucraino."},
+      {who:"Джу`лія", uk:"Ось, будь ла`ска. Ви`бачте, говорі`ть пові`льніше, я ще пога`но розумі`ю украї`нську.", it:"Ecco. Mi scusi, parli più lentamente, capisco ancora male l'ucraino."},
       {who:"Адміністра`тор", uk:"Звича`йно! Ваш но`мер три`ста два, на тре`тьому по`версі. Ось ключ.", it:"Certo! La sua camera è la 302, al terzo piano. Ecco la chiave."},
       {who:"Джу`лія", uk:"Дя`кую! О котрі`й сніда`нок?", it:"Grazie! A che ora è la colazione?"},
       {who:"Адміністра`тор", uk:"З сьо`мої до деся`тої. Га`рного відпочи`нку!", it:"Dalle sette alle dieci. Buon soggiorno!"},
@@ -736,17 +736,17 @@ UNITS.push(
     {type:"fill", q:"Повтор___, будь ла`ска! (forma ви)", hint:"imperativo cortese", answer:"іть", accept:["іть"], explain:"Повторі`ть."},
     {type:"fill", q:"Дай___ меню`, будь ла`ска. (forma ви)", hint:"forma ви", answer:"те", accept:["те"], explain:"Дай → да`йте."},
     {type:"choice", q:"«Будь ла`ска» letteralmente significa…", options:["sii gentile / abbi la bontà","per mio piacere","grazie mille"], answer:0, explain:"Будь = imperativo di бу`ти; ла`ска = gentilezza."},
-    {type:"choice", q:"Andiamo!", options:["Хо`дімо!","Іду`!","Іди`!"], answer:0},
+    {type:"choice", q:"Andiamo!", options:["Ході`мо!","Іду`!","Іди`!"], answer:0},
     {type:"choice", q:"Il conto, per favore.", options:["Мо`жна раху`нок?","Мо`жна раху`нки?","Я раху`нок."], answer:0},
     {type:"choice", q:"Non dimenticare!", options:["Не забу`дь!","Не забува`ю!","Не забу`в!"], answer:0, explain:"Avvertimento → perfettivo: не забу`дь(те)."},
     {type:"choice", q:"Si sieda! (dando del Lei)", options:["Сіда`йте!","Сіда`й!","Сіда`ю!"], answer:0},
-    {type:"order", it:"Parli più lentamente, per favore.", answer:"Говорі`ть повільні`ше, будь ла`ска"},
-    {type:"order", it:"Posso pagare con la carta?", answer:"Мо`жна опла`тити ка`рткою"},
+    {type:"order", it:"Parli più lentamente, per favore.", answer:"Говорі`ть пові`льніше, будь ла`ска"},
+    {type:"order", it:"Posso pagare con la carta?", answer:"Мо`жна оплати`ти ка`рткою"},
     {type:"translate", it:"Ripeta, per favore.", answer:["Повторі`ть, будь ла`ска.","Будь ла`ска, повторі`ть."]},
     {type:"translate", it:"Aspetti un attimo!", answer:["Зачека`йте хвили`нку!","Зачека`йте хвили`ну!"]},
     {type:"translate", it:"Dammi la chiave, per favore.", answer:["Дай ключ, будь ла`ска.","Дай мені` ключ, будь ла`ска.","Будь ла`ска, дай ключ.","Дай, будь ла`ска, ключ."]}
   ],
-  mission: "Scrivi un mini-copione al ristorante (6 battute): entra, chiedi il menù, ordina, chiedi di ripetere, chiedi il conto e se puoi pagare con la carta. Recitalo ad alta voce usando almeno 5 imperativi. Bonus: impara a memoria Говорі`ть повільні`ше, будь ла`ска: è la frase che ti salverà più spesso!"
+  mission: "Scrivi un mini-copione al ristorante (6 battute): entra, chiedi il menù, ordina, chiedi di ripetere, chiedi il conto e se puoi pagare con la carta. Recitalo ad alta voce usando almeno 5 imperativi. Bonus: impara a memoria Говорі`ть пові`льніше, будь ла`ска: è la frase che ti salverà più spesso!"
 },
 
 /* ===================== UNITÀ 24 ===================== */

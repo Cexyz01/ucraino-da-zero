@@ -80,10 +80,10 @@ STORIES.push(
     {who: "Ма`рко", uk: "Але` там був кіт. Вели`кий, чо`рний… І я не ба`чив його`.", it: "Ma lì c'era il gatto. Grande, nero… e io non l'ho visto."},
     {who: "Оле`на", uk: "О ні!", it: "Oh no!"},
     {who: "Ма`рко", uk: "Так. Торт упа`в. Кіт був ду`же щасли`вий, а я — ні.", it: "Sì. La torta è caduta. Il gatto era felicissimo, io no."},
-    {who: "Оле`на", uk: "А що ро`били го`сті?", it: "E cosa hanno fatto gli ospiti?"},
+    {who: "Оле`на", uk: "А що роби`ли го`сті?", it: "E cosa hanno fatto gli ospiti?"},
     {who: "Ма`рко", uk: "Споча`тку всі мовча`ли. По`тім Окса`нин та`то смія`вся, і всі смія`лися.", it: "All'inizio tutti stavano zitti. Poi il papà di Oksana si è messo a ridere, e hanno riso tutti."},
     {who: "Оле`на", uk: "А в неді`лю?", it: "E domenica?"},
-    {who: "Ма`рко", uk: "У неді`лю я був удо`ма, ди`вився фільм і ду`мав про торт.", it: "Domenica sono stato a casa, ho guardato un film e ho pensato alla torta."},
+    {who: "Ма`рко", uk: "У неді`лю я був удо`ма, диви`вся фільм і ду`мав про торт.", it: "Domenica sono stato a casa, ho guardato un film e ho pensato alla torta."},
     {who: "Оле`на", uk: "Ма`рко, я все зна`ю. Окса`на писа`ла про це вчо`ра.", it: "Marco, so tutto. Oksana ne ha scritto ieri."},
     {who: "Ма`рко", uk: "Що вона` писа`ла?", it: "Cosa ha scritto?"},
     {who: "Оле`на", uk: "Вона` писа`ла: «Це була` найкра`ща вечі`рка! Торі`к було` ну`дно, а цього` ра`зу — ду`же ве`село!»", it: "Ha scritto: «È stata la festa più bella! L'anno scorso era noioso, questa volta invece è stato divertentissimo!»"},
@@ -358,7 +358,7 @@ STORIES.push(
     {who: "Ма`рко", uk: "У ме`не нема`є хо`бі. Але` я хо`чу ціка`ве хо`бі!", it: "Non ho un hobby. Ma voglio un hobby interessante!"},
     {uk: "У понеді`лок він гра`є на гіта`рі з Тара`сом.", it: "Lunedì suona la chitarra con Taras."},
     {who: "Тара`с", uk: "Ма`рко, ти гра`єш ду`же… оригіна`льно.", it: "Marco, suoni in modo molto… originale."},
-    {uk: "На`віть кіт іде` з кімна`ти.", it: "Perfino il gatto esce dalla stanza."},
+    {uk: "Наві`ть кіт іде` з кімна`ти.", it: "Perfino il gatto esce dalla stanza."},
     {uk: "У вівто`рок він танцю`є з Оле`ною.", it: "Martedì balla con Olena."},
     {who: "Оле`на", uk: "Ой! Ма`рко, це моя` нога`, а не підло`га!", it: "Ahi! Marco, questo è il mio piede, non il pavimento!"},
     {uk: "У се`реду він фотографу`є мі`сто з Окса`ною.", it: "Mercoledì fotografa la città con Oksana."},
@@ -379,7 +379,7 @@ STORIES.push(
   ],
   gloss: [
     {uk: "оригіна`льно", it: "in modo originale"},
-    {uk: "на`віть", it: "perfino, persino"},
+    {uk: "наві`ть", it: "perfino, persino"},
     {uk: "з кімна`ти", it: "dalla stanza"},
     {uk: "підло`га", it: "pavimento"},
     {uk: "на всіх фо`то", it: "in tutte le foto"},
@@ -526,7 +526,7 @@ STORIES.push(
     {uk: "Він живе` в готе`лі бі`ля вокза`лу.", it: "Alloggia in un albergo vicino alla stazione."},
     {uk: "О дру`гій він ма`є зу`стріч з Оле`ною бі`ля Софі`йського собо`ру.", it: "Alle due ha appuntamento con Olena vicino alla cattedrale di Santa Sofia."},
     {uk: "Ма`рко ду`має: «Я не бу`ду диви`тися на ма`пу. Я все зна`ю!»", it: "Marco pensa: «Non guarderò la mappa. So tutto io!»"},
-    {uk: "Він іде` пря`мо, по`тім право`руч, по`тім лі`воруч…", it: "Va dritto, poi a destra, poi a sinistra…"},
+    {uk: "Він іде` пря`мо, по`тім пра`воруч, по`тім лі`воруч…", it: "Va dritto, poi a destra, poi a sinistra…"},
     {uk: "Че`рез пів годи`ни він на вели`кій пло`щі. Тут є собо`р, але` і`нший — блаки`тний.", it: "Dopo mezz'ora è in una grande piazza. Qui c'è una cattedrale, ma un'altra: azzurra."},
     {who: "Ма`рко", uk: "Хм… Софі`йський собо`р бі`лий і зеле`ний. А цей — блаки`тний.", it: "Mmm… La cattedrale di Santa Sofia è bianca e verde. E questa è azzurra."},
     {uk: "Ма`рко пита`є одну` жі`нку.", it: "Marco chiede a una signora."},
@@ -542,7 +542,7 @@ STORIES.push(
     {who: "Оле`на", uk: "Ма`рко, ти де? Я вже пів годи`ни стою` бі`ля собо`ру!", it: "Marco, dove sei? È già mezz'ora che aspetto in piedi davanti alla cattedrale!"},
     {who: "Ма`рко", uk: "Я за`раз! Я… тро`хи заблука`в.", it: "Arrivo! Mi sono… un po' perso."},
     {who: "Оле`на", uk: "А що ти ба`чиш?", it: "E cosa vedi?"},
-    {who: "Ма`рко", uk: "Перехре`стя, світлофо`р… і черво`ну кав'я`рню на ро`зі.", it: "Un incrocio, un semaforo… e un bar rosso all'angolo."},
+    {who: "Ма`рко", uk: "Перехре`стя, світлофо`р… і черво`ну кав'я`рню на розі`.", it: "Un incrocio, un semaforo… e un bar rosso all'angolo."},
     {who: "Оле`на", uk: "Ма`рко… Я тебе` ба`чу! Я навпро`ти, че`рез доро`гу!", it: "Marco… Ti vedo! Sono di fronte, dall'altra parte della strada!"},
     {uk: "Ма`рко ди`виться: Оле`на стої`ть навпро`ти, по`руч з собо`ром, і смі`ється.", it: "Marco guarda: Olena è di fronte, accanto alla cattedrale, e ride."},
     {who: "Оле`на", uk: "Тепе`р ти купу`єш ка`ву і мені`!", it: "Adesso il caffè lo offri anche a me!"}
@@ -561,7 +561,7 @@ STORIES.push(
     {uk: "пів на тре`тю", it: "le due e mezza"},
     {uk: "повідо`млення", it: "messaggio"},
     {uk: "стою`", it: "sto in piedi, aspetto (стоя`ти)"},
-    {uk: "на ро`зі", it: "all'angolo (ріг)"},
+    {uk: "на розі`", it: "all'angolo (ріг)"},
     {uk: "че`рез доро`гу", it: "dall'altra parte della strada"}
   ],
   questions: [
@@ -601,7 +601,7 @@ STORIES.push(
     {uk: "К'я`ра пита`є Ма`рка італі`йською, чи тут залиша`ють чайові`.", it: "Chiara chiede a Marco in italiano se qui si lascia la mancia."},
     {who: "Ма`рко", uk: "Так, зазвича`й де`сять відсо`тків.", it: "Sì, di solito il dieci per cento."},
     {uk: "Лу`ка дає` офіціа`нтові чайові` готі`вкою і ка`же з усмі`шкою:", it: "Luca dà la mancia in contanti al cameriere e dice con un sorriso:"},
-    {who: "Лу`ка", uk: "Дя`кую! Ду`же смачно`! Повторі`ть, будь ла`ска… все!", it: "Grazie! Buonissimo! Ripeta, per favore… tutto!"},
+    {who: "Лу`ка", uk: "Дя`кую! Ду`же сма`чно! Повторі`ть, будь ла`ска… все!", it: "Grazie! Buonissimo! Ripeta, per favore… tutto!"},
     {uk: "Офіціа`нт смі`ється: «Прихо`дьте за`втра!»", it: "Il cameriere ride: «Tornate domani!»"}
   ],
   gloss: [
@@ -626,7 +626,7 @@ STORIES.push(
     {q: "Che cosa chiede Luca al cameriere all'inizio, per errore?", options: ["Il menù", "Il conto", "Le chiavi"], answer: 1},
     {q: "Що ма`є Лу`ка?", options: ["Ма`пу", "Розмо`вник", "Гіта`ру"], answer: 1},
     {q: "Скі`льки чайови`х зазвича`й залиша`ють?", options: ["Нічо`го", "Два`дцять відсо`тків", "Де`сять відсо`тків"], answer: 2},
-    {q: "Як Лу`ка пла`тить за ве`черю?", options: ["Ка`рткою", "Він не пла`тить", "Готі`вкою"], answer: 0}
+    {q: "Як Лу`ка пла`тить за вече`рю?", options: ["Ка`рткою", "Він не пла`тить", "Готі`вкою"], answer: 0}
   ]
 },
 
@@ -658,7 +658,7 @@ STORIES.push(
     {uk: "«Дя`кую вам за це чудо`ве свя`то. Бажа`ю вам ща`стя, здоро`в'я, коха`ння і ми`ру!»", it: "«Grazie per questa festa meravigliosa. Vi auguro felicità, salute, amore e pace!»"},
     {uk: "«Ваш Ма`рко, італі`єць з украї`нським се`рцем».", it: "«Il vostro Marco, un italiano con il cuore ucraino»."},
     {uk: "Бабу`ся Гали`на чита`є листі`вку і пла`че.", it: "Nonna Halyna legge il biglietto e piange."},
-    {who: "Бабу`ся", uk: "Ма`рку, ти вже наш! Христо`с наро`дився!", it: "Marco, ormai sei dei nostri! Cristo è nato!"},
+    {who: "Бабу`ся", uk: "Ма`рку, ти вже наш! Христо`с народи`вся!", it: "Marco, ormai sei dei nostri! Cristo è nato!"},
     {who: "Ма`рко", uk: "Сла`вімо Його`!", it: "Glorifichiamolo!"}
   ],
   gloss: [
@@ -676,14 +676,14 @@ STORIES.push(
     {uk: "слів / слова`", it: "di parole / parole (сло`во)"},
     {uk: "«Щедри`к»", it: "«Shchedryk», canto ucraino noto nel mondo come «Carol of the Bells»"},
     {uk: "пла`че", it: "piange (пла`кати)"},
-    {uk: "Христо`с наро`дився! — Сла`вімо Його`!", it: "Cristo è nato! — Glorifichiamolo! (auguri di Natale)"}
+    {uk: "Христо`с народи`вся! — Сла`вімо Його`!", it: "Cristo è nato! — Glorifichiamolo! (auguri di Natale)"}
   ],
   questions: [
     {q: "Quanti piatti ci sono in tavola alla Vigilia?", options: ["Sette", "Dodici", "Venti"], answer: 1},
     {q: "Quale canzone conosce Marco?", options: ["«Ščedryk»", "«Jingle Bells»", "Nessuna"], answer: 0},
     {q: "Як па`на Іва`на по ба`тькові?", options: ["Іва`нович", "Петро`вич", "Тара`сович"], answer: 1},
     {q: "Що пи`ше Ма`рко пі`зно вве`чері?", options: ["Листі`вку", "Лист на робо`ту", "Спи`сок"], answer: 0},
-    {q: "Що ка`же бабу`ся Гали`на?", options: ["«З Нови`м ро`ком!»", "«Христо`с воскре`с!»", "«Христо`с наро`дився!»"], answer: 2}
+    {q: "Що ка`же бабу`ся Гали`на?", options: ["«З Нови`м ро`ком!»", "«Христо`с воскре`с!»", "«Христо`с народи`вся!»"], answer: 2}
   ]
 }
 

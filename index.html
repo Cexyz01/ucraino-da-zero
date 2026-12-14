@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ucraino da zero</title>
-<meta name="description" content="Corso di ucraino per italiani, dall'alfabeto all'A2: lezioni, audio, scrittura a mano con la Pencil, letture e ripasso dilazionato. Funziona offline.">
+<meta name="description" content="Corso di ucraino per italiani, dall'alfabeto al B1: percorso guidato, audio, scrittura a mano con la Pencil, letture, ripasso dilazionato e sezioni di consultazione. Funziona offline.">
 <meta name="theme-color" content="#0b3d91">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,32 +14,42 @@
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
+<script>
+// tema scelto: auto (segue l'iPad), chiaro, scuro, notte. Applicato subito, prima di disegnare la pagina.
+(function(){var T=['auto','notte','scuro','chiaro'],M={auto:'',notte:'night',scuro:'dark',chiaro:'light'},N={auto:'Tema: auto',notte:'Tema: notte',scuro:'Tema: scuro',chiaro:'Tema: chiaro'};
+function get(){try{return localStorage.getItem('ucraino-tema')||'auto'}catch(e){return'auto'}}
+function apply(t){var r=document.documentElement;if(M[t])r.setAttribute('data-theme',M[t]);else r.removeAttribute('data-theme');var b=document.getElementById('thm');if(b)b.textContent=N[t];var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='notte'?'#000000':'#0b3d91'}
+apply(get());
+window.cycleTheme=function(){var t=T[(T.indexOf(get())+1)%T.length];try{localStorage.setItem('ucraino-tema',t)}catch(e){}apply(t)};
+document.addEventListener('DOMContentLoaded',function(){apply(get())});})();
+</script>
 </head>
 <body>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="#oggi" aria-label="Ucraino da zero, pagina di oggi">
-      <svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#ffd500"/><g stroke-width="2.4" stroke-linecap="round"><path d="M9 9l4 4M13 9l-4 4M17 17l4 4M21 17l-4 4" stroke="#c8102e"/><path d="M17 9l4 4M21 9l-4 4M9 17l4 4M13 17l-4 4" stroke="#0057b7"/></g></svg>
-      Ucraino da zero
-    </a>
-    <div class="stat" id="stat"></div>
+    <a class="brand" href="#studio" aria-label="Ucraino da zero: continua il percorso">Ucraino da zero</a>
+    <button class="thm" id="thm" type="button" onclick="cycleTheme()" title="Cambia tema: auto, notte (per il buio), scuro, chiaro">Tema: auto</button>
   </div>
   <nav class="main" id="nav" aria-label="Sezioni">
-    <a href="#oggi">Oggi</a>
-    <a href="#volo">In volo</a>
-    <a href="#alfabeto">Alfabeto</a>
-    <a href="#scrittura">Scrittura</a>
-    <a href="#corso">Corso</a>
-    <a href="#letture">Letture</a>
-    <a href="#parole">Parole</a>
+    <span class="ng">Studia</span>
+    <a href="#studio">Percorso</a>
     <a href="#ripasso">Ripasso</a>
+    <a href="#scrittura">Scrittura</a>
+    <a href="#letture">Letture</a>
+    <a href="#parole">Lessico</a>
+    <span class="ng">Consulta</span>
+    <a href="#corso">Corso</a>
+    <a href="#alfabeto">Alfabeto</a>
     <a href="#grammatica">Grammatica</a>
+    <a href="#verbi">Verbi</a>
     <a href="#frasario">Frasario</a>
-    <a href="#piano">Piano di studio</a>
+    <a href="#frequenti">Frasi frequenti</a>
+    <a href="#dizionario">Dizionario</a>
+    <a href="#russo">Ucraino e russo</a>
+    <a href="#metodo">Metodo</a>
     <a href="#progressi">Progressi</a>
   </nav>
 </header>
-<div class="stitch" aria-hidden="true"></div>
 <div id="notice"></div>
 <main id="app"><p>Caricamento…</p></main>
 <footer>Tocca qualsiasi parola ucraina per ascoltarla. Il progresso è salvato su questo dispositivo: fai un backup dalla pagina Progressi.</footer>
@@ -47,13 +57,23 @@
 <script src="js/units-1.js"></script>
 <script src="js/units-2.js"></script>
 <script src="js/units-3.js"></script>
+<script src="content/units-25-28.js"></script>
+<script src="content/units-29-32.js"></script>
+<script src="content/units-33-36.js"></script>
+<script src="content/units-37-40.js"></script>
 <script src="js/reference.js"></script>
+<script src="content/phrasebook.js"></script>
+<script src="content/frequent.js"></script>
+<script src="content/verbs.js"></script>
+<script src="content/russian.js"></script>
 <script src="js/stories-1.js"></script>
 <script src="js/stories-2.js"></script>
 <script src="js/examples.js"></script>
 <script src="js/vocab-plus.js"></script>
 <script src="js/pencil.js"></script>
 <script src="js/extra.js"></script>
+<script src="js/path.js"></script>
+<script src="js/consult.js"></script>
 <script src="js/app.js"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

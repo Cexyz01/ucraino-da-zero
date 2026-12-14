@@ -537,7 +537,7 @@ UNITS.push(
     {uk:"гра`ти", it:"giocare; suonare"},
     {uk:"сні`дати", it:"fare colazione"},
     {uk:"обі`дати", it:"pranzare"},
-    {uk:"вечеря`ти", it:"cenare"},
+    {uk:"вече`ряти", it:"cenare"},
     {uk:"ча`сто", it:"spesso"},
     {uk:"завжди`", it:"sempre"},
     {uk:"і`ноді", it:"a volte"},
@@ -626,7 +626,7 @@ UNITS.push(
   goal: "Saprai coniugare i verbi della seconda coniugazione, gestire i cambi di consonante alla prima persona, usare i verbi riflessivi e parlare delle lingue che conosci.",
   words: [
     {uk:"говори`ти", it:"parlare (я говорю`, ти гово`риш)"},
-    {uk:"ро`бити", it:"fare (я ро`блю)"},
+    {uk:"роби`ти", it:"fare (я роблю`)"},
     {uk:"люби`ти", it:"amare, voler bene; piacere molto (я люблю`)"},
     {uk:"вчи`ти", it:"imparare/studiare qualcosa; insegnare"},
     {uk:"вчи`тися", it:"studiare (a scuola, all'università)"},
@@ -686,11 +686,11 @@ UNITS.push(
     },
     {
       title: "Il cambio di consonante nella forma «я»",
-      html: "<p>Molti verbi della seconda coniugazione cambiano la consonante finale della radice <b>solo nella prima persona singolare</b>. Le altre forme sono regolari. Le alternanze più comuni:</p><ul><li><b>д → дж</b>: ходи`ти → <b>ходжу`</b>, ma ти <b>хо`диш</b></li><li><b>б, в, м, п, ф → + л</b>: люби`ти → <b>люблю`</b>; ро`бити → <b>ро`блю</b>; купи`ти (comprare) → <b>куплю`</b>. Con queste consonanti la <b>л</b> compare anche in вони`: <b>лю`блять</b>, <b>ро`блять</b>.</li><li><b>с → ш</b>: проси`ти (chiedere) → <b>прошу`</b></li><li><b>т → ч</b>: плати`ти (pagare) → <b>плачу`</b></li></ul>",
+      html: "<p>Molti verbi della seconda coniugazione cambiano la consonante finale della radice <b>solo nella prima persona singolare</b>. Le altre forme sono regolari. Le alternanze più comuni:</p><ul><li><b>д → дж</b>: ходи`ти → <b>ходжу`</b>, ma ти <b>хо`диш</b></li><li><b>б, в, м, п, ф → + л</b>: люби`ти → <b>люблю`</b>; роби`ти → <b>роблю`</b>; купи`ти (comprare) → <b>куплю`</b>. Con queste consonanti la <b>л</b> compare anche in вони`: <b>лю`блять</b>, <b>ро`блять</b>.</li><li><b>с → ш</b>: проси`ти (chiedere) → <b>прошу`</b></li><li><b>т → ч</b>: плати`ти (pagare) → <b>плачу`</b></li></ul>",
       table: {head:["Infinito","я","ти","вони`"], rows:[
         ["ходи`ти","ходжу`","хо`диш","хо`дять"],
         ["люби`ти","люблю`","лю`биш","лю`блять"],
-        ["ро`бити","ро`блю","ро`биш","ро`блять"],
+        ["роби`ти","роблю`","ро`биш","ро`блять"],
         ["ба`чити","ба`чу","ба`чиш","ба`чать"]
       ]}
     },

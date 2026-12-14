@@ -7,9 +7,9 @@ const ESC = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ESC[c]);
 const escT = s => { s = String(s ?? ''); if (s.includes('`')) s = st(s); return s.replace(/[&<>]/g, c => ESC[c]); };
 const ACC = '́';
-const UNITS = (window.UNITS || []).filter(u => u && u.id).sort((a, b) => a.id - b.id);
+const UNITS = (() => { const seen = new Set(); return [...(window.UNITS || []), ...(window.UNITS_NEW || [])].filter(u => u && u.id && !seen.has(u.id) && seen.add(u.id)).sort((a, b) => a.id - b.id); })();
 const REF = window.REF || [];
-const PB = window.PHRASEBOOK || [];
+const PB = (window.PHRASEBOOK2 && window.PHRASEBOOK2.length) ? window.PHRASEBOOK2 : (window.PHRASEBOOK || []);
 const AB = window.ALPHABET || [];
 const AL = window.ALPHA_LESSONS || [];
 const ORDER = window.ALPHABET_ORDER || '';
@@ -22,17 +22,23 @@ document.addEventListener('keydown', e => { if (onKey) onKey(e); });
 /* ---------- stato salvato ---------- */
 const KEY = 'ucraino-da-zero-v1';
 const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
-const defState = () => ({v: 1, xp: {}, cards: {}, units: {}, alpha: {}, created: today(),
-  settings: {rate: 0.85, voice: '', stress: true, translit: true, goal: 40, tin: true, kb: false, hideVoiceNote: false}});
+const defState = () => ({v: 2, cards: {}, units: {}, alpha: {}, path: {done: {}}, created: Date.now(),
+  settings: {rate: 0.85, voice: '', stress: true, translit: true, tin: true, kb: false, hideVoiceNote: false}});
 function load() {
-  try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v === 1) { const d = defState(); return Object.assign(d, j, {settings: Object.assign(d.settings, j.settings || {})}); } } catch (e) {}
+  try {
+    const j = JSON.parse(localStorage.getItem(KEY));
+    if (j && (j.v === 1 || j.v === 2)) { const d = defState(); const s = Object.assign(d, j, {settings: Object.assign(d.settings, j.settings || {})}); if (j.v === 1) migrate(s); return s; }
+  } catch (e) {}
   return defState();
+}
+function migrate(s) { // v1 contava le scadenze in giorni: ora sono istanti (ms)
+  const off = new Date().getTimezoneOffset() * 60000;
+  for (const c of Object.values(s.cards || {})) { c.due = c.due * 864e5 + off; c.lrn = !c.reps; c.step = 0; }
+  delete s.xp; delete s.volo; s.v = 2; s.path = s.path || {done: {}};
 }
 let S = load();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-function addXP(n) { const t = today(); S.xp[t] = (S.xp[t] || 0) + n; save(); header(); }
-function streak() { let t = today(), n = 0; if (!S.xp[t]) t--; while (S.xp[t] > 0) { n++; t--; } return n; }
-const totalXP = () => Object.values(S.xp).reduce((a, b) => a + b, 0);
+function addXP() {} // niente punti: resta solo per compatibilità con i moduli
 
 /* ---------- testo ucraino ---------- */
 const plain = s => String(s ?? '').replace(/[`́]/g, '');
@@ -175,36 +181,48 @@ function attachKb(box, inp) {
   });
 }
 
-/* ---------- ripetizione dilazionata (SM-2 semplificato) ---------- */
+/* ---------- ripetizione dilazionata ----------
+   Una voce nuova torna dopo 10 minuti, poi dopo 1 ora (passi di apprendimento), poi dopo 1 giorno;
+   da lì gli intervalli crescono con il fattore di facilità (SM-2). Le scadenze sono in millisecondi,
+   così il ripasso funziona anche dentro una sessione lunga di molte ore. */
+const MIN = 60000, STEPS = [10, 60];
 const cid = uk => norm(uk);
-function addCards(list, src) {
-  let n = 0; const t = today();
+function addCards(list, src, delayMin = 0) {
+  let n = 0; const t = Date.now();
   for (const w of list || []) {
     if (!w || !w.uk) continue;
     const id = cid(w.uk);
     if (!id || S.cards[id]) continue;
-    S.cards[id] = {uk: w.uk, it: w.it, src, ivl: 0, ef: 2.5, reps: 0, lapses: 0, due: t, added: t};
+    S.cards[id] = {uk: w.uk, it: w.it, src, ivl: 0, ef: 2.5, reps: 0, lapses: 0, lrn: true, step: 0, due: t + delayMin * MIN, added: t};
     n++;
   }
   if (n) save();
   return n;
 }
-const dueIds = () => { const t = today(); return Object.keys(S.cards).filter(id => S.cards[id].due <= t); };
-function nextIvl(c, q) {
-  if (q === 0) return 0;
-  if (q === 1) return Math.max(1, Math.round((c.ivl || 1) * 1.2));
-  if (q === 2) return c.reps === 0 ? 1 : c.reps === 1 ? 3 : Math.max(c.ivl + 1, Math.round(c.ivl * c.ef));
-  return c.reps === 0 ? 4 : Math.max(c.ivl + 2, Math.round(c.ivl * c.ef * 1.3));
+const dueIds = () => { const t = Date.now(); return Object.keys(S.cards).filter(id => S.cards[id].due <= t); };
+function nextIvl(c, q) { // in minuti
+  if (q === 0) return 1;
+  if (c.lrn) {
+    if (q === 3) return Math.max(4, c.ivl || 0) * 1440;
+    if (q === 1) return STEPS[c.step || 0] || STEPS[0];
+    const s = (c.step || 0) + 1;
+    return s < STEPS.length ? STEPS[s] : Math.max(1, c.ivl || 1) * 1440;
+  }
+  if (q === 1) return Math.max(1, Math.round(c.ivl * 1.2)) * 1440;
+  if (q === 2) return Math.max(c.ivl + 1, Math.round(c.ivl * c.ef)) * 1440;
+  return Math.max(c.ivl + 2, Math.round(c.ivl * c.ef * 1.3)) * 1440;
 }
 function grade(id, q) {
   const c = S.cards[id]; if (!c) return;
-  const t = today(), iv = nextIvl(c, q);
-  if (q === 0) { c.reps = 0; c.lapses++; c.ef = Math.max(1.3, c.ef - 0.2); }
-  else { c.reps++; if (q === 1) c.ef = Math.max(1.3, c.ef - 0.15); if (q === 3) c.ef += 0.15; }
-  c.ivl = iv; c.due = t + iv; c.last = t;
+  const m = nextIvl(c, q);
+  if (q === 0) { if (!c.lrn) { c.lapses++; c.ef = Math.max(1.3, c.ef - 0.2); c.ivl = Math.max(1, Math.round(c.ivl * 0.5)); } c.lrn = true; c.step = 0; }
+  else if (c.lrn) { if (q === 2) c.step = (c.step || 0) + 1; if (q === 3 || c.step >= STEPS.length) { c.lrn = false; c.step = 0; c.ivl = Math.round(m / 1440); c.reps++; } }
+  else { c.reps++; c.ivl = Math.round(m / 1440); if (q === 1) c.ef = Math.max(1.3, c.ef - 0.15); if (q === 3) c.ef += 0.15; }
+  c.due = Date.now() + m * MIN; c.last = Date.now();
+  S.revs = (S.revs || 0) + 1; if (q) S.revOk = (S.revOk || 0) + 1;
   save();
 }
-const fmtIvl = d => d === 0 ? 'oggi' : d === 1 ? '1 g' : d < 30 ? d + ' g' : d < 365 ? Math.round(d / 30) + ' mesi' : (d / 365).toFixed(1) + ' anni';
+const fmtIvl = m => { if (m < 60) return m + ' min'; if (m < 1440) return Math.round(m / 60) + ' h'; const d = Math.round(m / 1440); return d < 30 ? d + ' g' : d < 365 ? Math.round(d / 30) + ' mesi' : (d / 365).toFixed(1) + ' anni'; };
 
 /* frase d'esempio (apprendimento in contesto): dai file examples.js e vocab-plus.js */
 function exHtml(w, inline) {
@@ -214,77 +232,15 @@ function exHtml(w, inline) {
 }
 
 /* ---------- progresso ---------- */
-const SECS = [['parole', 'Parole'], ['frasi', 'Frasi'], ['dialogo', 'Dialogo'], ['grammatica', 'Grammatica'], ['esercizi', 'Esercizi'], ['cultura', 'Cultura e missione']];
-const US = id => S.units[id] || (S.units[id] = {seen: {}, best: 0, done: false, mission: false});
-function unitProg(id) {
-  const u = S.units[id]; if (!u) return 0; if (u.done) return 1;
-  const seen = SECS.filter(([k]) => k !== 'esercizi' && u.seen[k]).length;
-  return Math.min(1, seen / 5 * 0.5 + Math.min(1, (u.best || 0) / 0.8) * 0.5);
-}
+const SECS = [['parole', 'Parole'], ['frasi', 'Frasi'], ['dialogo', 'Dialogo'], ['grammatica', 'Grammatica'], ['esercizi', 'Esercizi'], ['cultura', 'Cultura']];
+const US = id => S.units[id] || (S.units[id] = {seen: {}, best: 0, done: false});
+function unitProg(id) { return window.PATH ? PATH.unitProg(id) : (S.units[id] && S.units[id].done ? 1 : 0); }
 const alphaDone = g => !!(S.alpha[g] && S.alpha[g].done);
 const alphaProg = () => AL.length ? AL.filter(l => alphaDone(l.g)).length / AL.length : 0;
-function nextStep() {
-  for (const l of AL) if (!alphaDone(l.g)) return {href: '#alfabeto-' + l.g, label: `Alfabeto, lezione ${l.g}: ${l.title}`, idx: 0};
-  for (let i = 0; i < UNITS.length; i++) {
-    const u = UNITS[i], s = S.units[u.id];
-    if (!(s && s.done)) {
-      const sec = SECS.find(([k]) => !(s && s.seen[k])) || SECS[4];
-      return {href: '#unit-' + u.id, label: `Unità ${u.id}: ${plain(u.title)} · ${sec[1]}`, sec: sec[0], unit: u, idx: i + 1};
-    }
-  }
-  return null;
-}
+function nextStep() { return window.PATH ? PATH.nextInfo() : null; }
 const allWords = () => UNITS.flatMap(u => u.words || []);
 
-/* ---------- ricamo dei progressi ---------- */
-function motif(k) {
-  const out = [], R = 6, t = k % 4;
-  for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) {
-    const ax = Math.abs(x), ay = Math.abs(y), d = ax + ay; let c = 0;
-    if (t === 0) { if (d === 6 || d === 2) c = 1; else if (d === 4 && (ax === 0 || ay === 0 || ax === ay)) c = 2; else if (d === 0) c = 2; }
-    else if (t === 1) { if ((ax === ay && ax >= 1 && ax <= 4) || ((ax === 0 || ay === 0) && d >= 2 && d <= 6)) c = 1; else if (d === 0) c = 2; else if (d === 5 && Math.min(ax, ay) === 1) c = 2; }
-    else if (t === 2) { if ((ax === 0 && ay <= 5) || (ay === 0 && ax <= 5)) c = 1; else if ((ax === 3 && ay >= 3 && ay <= 5) || (ay === 3 && ax >= 3 && ax <= 5)) c = 2; else if (ax === 1 && ay === 1) c = 1; else if (ax === 6 && ay === 6) c = 2; }
-    else { if (d <= 4 && (ax === ay || ax === 0 || ay === 0)) c = d % 2 ? 2 : 1; else if (d === 6 && ax !== ay) c = 2; else if (ax === 5 && ay === 5) c = 1; }
-    if (c) out.push({x: x + R, y: y + R, c, o: d + (Math.atan2(y, x) + Math.PI) / 7});
-  }
-  return out.sort((a, b) => a.o - b.o);
-}
-function embroidery() {
-  const cols = 5, cell = 10, pitch = 15, size = 77 * cell, nx = nextStep();
-  let s = `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Ricamo dei progressi: ogni motivo è una tappa del corso">`;
-  for (let k = 0; k < 25; k++) {
-    const gx = (k % cols) * pitch + 2, gy = Math.floor(k / cols) * pitch + 2;
-    const u = k ? UNITS[k - 1] : null;
-    const p = k === 0 ? alphaProg() : (u ? unitProg(u.id) : 0);
-    const name = k === 0 ? 'Alfabeto' : (u ? `Unità ${u.id}: ${plain(u.title)}` : `Unità ${k}`);
-    const href = k === 0 ? '#alfabeto' : (u ? '#unit-' + u.id : '');
-    const cells = motif(k), n = Math.round(p * cells.length);
-    let g = '', r = '', b = '';
-    cells.forEach((c, i) => {
-      const X = (gx + c.x) * cell, Y = (gy + c.y) * cell;
-      if (i < n) { const d = `M${X + 2} ${Y + 2}l6 6M${X + 8} ${Y + 2}l-6 6`; if (c.c === 1) r += d; else b += d; }
-      else g += `M${X + 5} ${Y + 5}h.01`;
-    });
-    const cur = nx && nx.idx === k;
-    s += `<g data-go="${href}"><title>${esc(name)}: ${Math.round(p * 100)}%</title><rect class="hl" x="${(gx - 1) * cell}" y="${(gy - 1) * cell}" width="${15 * cell}" height="${15 * cell}" rx="12" fill="#ffd500" stroke="#ffd500" stroke-width="4" fill-opacity=".18" opacity="${cur ? 1 : 0}"/><path class="s0" d="${g}"/><path class="s1" d="${r}"/><path class="s2" d="${b}"/></g>`;
-  }
-  return s + '</svg>';
-}
-function heatmap(weeks = 20) {
-  const t = today(), goal = S.settings.goal, cell = 14, W = weeks * cell + 4, H = 7 * cell + 4;
-  const start = t - (weeks * 7 - 1) - ((t + 3) % 7); // allinea a lunedì
-  let a = '', b = '', g = '';
-  for (let i = 0; i < weeks * 7; i++) {
-    const d = start + i; if (d > t) break;
-    const x = Math.floor(i / 7) * cell + 2, y = (i % 7) * cell + 2, v = S.xp[d] || 0;
-    if (!v) g += `M${x + 7} ${y + 7}h.01`;
-    else { const k = v >= goal ? 5 : 3; const p = `M${x + 7 - k} ${y + 7 - k}l${2 * k} ${2 * k}M${x + 7 + k} ${y + 7 - k}l${-2 * k} ${2 * k}`; if (v >= goal) a += p; else b += p; }
-  }
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Attività delle ultime ${weeks} settimane"><path class="s0" d="${g}"/><path class="s2" d="${b}" style="stroke-width:1.6"/><path class="s1" d="${a}" style="stroke-width:2.2"/></svg>`;
-}
-
 /* ---------- motore degli esercizi ---------- */
-const PRAISE = [['Пра`вильно!', 'giusto!'], ['Чудо`во!', 'meraviglioso!'], ['Моло`дець!', 'bravo!'], ['Так трима`ти!', 'continua così!'], ['Чудо`во!', 'ottimo!']];
 const RENDER = {
   choice(box, e, done) {
     box.innerHTML = `<div class="qk">${esc(e.label || '')}</div><div class="q">${e.prompt}</div><div class="opts">${e.options.map((o, i) => `<button class="opt" data-i="${i}"><span class="k">${i + 1}</span><span>${o.html}</span></button>`).join('')}</div>`;
@@ -380,14 +336,13 @@ function runner(box, items, opt = {}) {
     RENDER[e.kind](area, e, (ok, info = {}) => feedback(e, ok, info));
   };
   const feedback = (e, ok, info) => {
-    if (ok && !e._r) { first++; addXP(opt.xp || 1); }
+    if (ok && !e._r) first++;
     if (ok || e._r) done++;
     else q.splice(Math.min(3, q.length), 0, {...e, _r: 1});
     upd();
-    const pr = PRAISE[Math.floor(Math.random() * PRAISE.length)];
     const fb = document.createElement('div');
     fb.className = 'fb show ' + (ok ? 'ok' : 'bad');
-    fb.innerHTML = `<h4>${ok ? (info.near ? 'Quasi perfetto!' : `${say(pr[0])} <span class="small muted">${pr[1]}</span>`) : `${say('Не зо`всім…')} <span class="small muted">non proprio, la ritroverai tra poco</span>`}</h4>${info.html || ''}${e.explain ? `<p class="small">${rich(escT(e.explain))}</p>` : ''}<div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn" id="cont">Continua ↵</button></div>`;
+    fb.innerHTML = `<h4>${ok ? (info.near ? 'Giusto, con un errore di battitura.' : 'Giusto.') : 'Sbagliato. <span class="small muted">La domanda torna tra poco.</span>'}</h4>${info.html || ''}${e.explain ? `<p class="small">${rich(escT(e.explain))}</p>` : ''}<div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn" id="cont">Continua ↵</button></div>`;
     exb.appendChild(fb);
     let gone = false; const go = () => { if (gone) return; gone = true; next(); };
     $('#cont', fb).onclick = go;
@@ -397,7 +352,7 @@ function runner(box, items, opt = {}) {
   const finish = () => {
     onKey = null;
     const sc = total ? first / total : 1, pct = Math.round(sc * 100);
-    const msg = pct >= 90 ? 'Eccellente. Sei pronto per andare avanti.' : pct >= 80 ? 'Ottimo lavoro: obiettivo raggiunto.' : pct >= 60 ? 'Buon inizio. Ripassa la parte difficile e riprova: l\'obiettivo è l\'80%.' : 'Niente panico: rileggi la lezione e riprova. Ogni ripetizione conta.';
+    const msg = pct >= 80 ? 'Obiettivo raggiunto (80% al primo tentativo).' : 'Sotto l\'80% al primo tentativo: le voci sbagliate torneranno presto nel ripasso.';
     box.innerHTML = `<div class="ex"><div class="result"><div class="score">${pct}%</div><p class="lead" style="margin:12px auto">${msg}</p><p class="small muted">Giuste al primo tentativo: ${first} su ${total}</p><div class="row" style="justify-content:center" id="resbtn"></div></div></div>`;
     opt.onDone && opt.onDone(sc, $('#resbtn', box));
   };
@@ -436,55 +391,22 @@ function unitExercises(u) {
 
 /* ---------- viste ---------- */
 function header() {
-  const t = today(), xp = S.xp[t] || 0, n = dueIds().length;
-  $('#stat').innerHTML = `<span class="pill">Serie <b>${streak()}</b> ${streak() === 1 ? 'giorno' : 'giorni'}</span><span class="pill">Oggi <b>${xp}</b>/${S.settings.goal} XP</span>`;
-  const r = $('#nav a[href="#ripasso"]'); r.innerHTML = 'Ripasso' + (n ? `<span class="badge">${n}</span>` : '');
+  const n = dueIds().length;
+  const r = $('#nav a[href="#ripasso"]'); if (r) r.innerHTML = 'Ripasso' + (n ? `<span class="badge">${n}</span>` : '');
 }
 function setNav() {
-  const h = (location.hash.slice(1) || 'oggi').replace(/^unit-.*/, 'corso').replace(/^alfabeto-.*/, 'alfabeto').replace(/^gram-.*/, 'grammatica').replace(/^lettura-.*/, 'letture').replace(/^pacco-.*/, 'parole');
+  const h = (location.hash.slice(1) || 'studio').replace(/^(oggi|passo-.*)$/, 'studio').replace(/^unit-.*/, 'corso').replace(/^alfabeto-.*/, 'alfabeto').replace(/^gram-.*/, 'grammatica').replace(/^lettura-.*/, 'letture').replace(/^pacco-.*/, 'parole').replace(/^russo-.*/, 'russo');
   $$('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + h));
   const on = $('#nav a.on'); if (on) on.scrollIntoView({block: 'nearest', inline: 'nearest'});
 }
-function wordOfDay() {
-  const pool = Object.values(S.cards).length >= 10 ? Object.values(S.cards) : (allWords().length ? allWords().slice(0, 40) : []);
-  return pool.length ? pool[today() % pool.length] : null;
-}
-
-function vOggi() {
-  const h = new Date().getHours();
-  const greet = h < 11 ? 'До`брий ра`нок!' : h < 18 ? 'До`брий день!' : 'До`брий ве`чір!';
-  const due = dueIds().length, nx = nextStep(), xp = S.xp[today()] || 0, goal = S.settings.goal;
-  const fresh = !Object.keys(S.cards).length && !AL.some(l => alphaDone(l.g));
-  const last = [...UNITS].reverse().find(u => S.units[u.id] && S.units[u.id].seen.dialogo) || null;
-  const w = wordOfDay();
-  const doneUnits = UNITS.filter(u => S.units[u.id] && S.units[u.id].done).length;
-  app.innerHTML = `<div class="grid2">
-  <div>
-    <h1>${say(greet)}</h1>
-    <p class="lead">${fresh ? 'Benvenuto. Si parte dall\'alfabeto: in cinque lezioni brevi leggerai il cirillico. Poi 24 unità ti portano dal primo «привіт» al livello A2.' : 'La tua sessione di oggi: circa 30–40 minuti, in quest\'ordine.'}</p>
-    <div class="card plain">
-      <div class="step ${due ? '' : 'done'}"><div class="n">1</div><div><h3>Ripasso</h3><div class="small muted">${due ? `${due} ${due === 1 ? 'carta' : 'carte'} da ripassare, circa ${Math.max(1, Math.ceil(due * 9 / 60))} min` : (Object.keys(S.cards).length ? 'Nessuna carta in scadenza oggi.' : 'Il mazzo si riempie man mano che studi.')}</div></div>${due ? '<a class="btn" href="#ripasso">Ripassa</a>' : ''}</div>
-      <div class="step"><div class="n">2</div><div><h3>Nuova lezione</h3><div class="small muted">${nx ? esc(nx.label) : 'Hai completato tutto il corso. Пишаю`ся тобо`ю!'}</div></div>${nx ? `<a class="btn y" href="${nx.href}">${fresh ? 'Inizia' : 'Continua'}</a>` : ''}</div>
-      <div class="step"><div class="n">3</div><div><h3>Ascolta e ripeti</h3><div class="small muted">${last ? `5 minuti di shadowing sul dialogo dell'unità ${last.id}: ascolta una battuta, mettila in pausa, ripetila ad alta voce.` : 'Quando arrivi ai dialoghi, ripetili ad alta voce subito dopo l\'audio (shadowing).'}</div></div>${last ? `<a class="btn ghost" href="#unit-${last.id}" data-sec="dialogo">Dialogo</a>` : ''}</div>
-      <div style="margin-top:6px"><div class="row small"><b>Obiettivo di oggi</b><span class="sp"></span><span>${xp} / ${goal} XP · serie di ${streak()} ${streak() === 1 ? 'giorno' : 'giorni'}</span></div><div class="goal" style="margin-top:6px"><i style="width:${Math.min(100, xp / goal * 100)}%"></i></div></div>
-    </div>
-    <div class="card now-act" style="margin-top:14px"><div class="row"><div><h3 style="margin:0">Hai molte ore davanti?</h3><div class="small muted">La modalità In volo alterna ripasso, lezioni, scrittura con la Pencil e letture, a blocchi di 25 minuti.</div></div><span class="sp"></span><a class="btn y" href="#volo">In volo</a></div></div>
-    ${w ? `<div class="card" style="margin-top:14px"><div class="small muted">Parola del giorno</div><div class="row" style="margin-top:4px">${spk(w.uk)}<span class="uk" style="font-size:28px">${say(w.uk)}</span>${trl(w.uk)}</div><div>${escT(w.it)}</div></div>` : ''}
-  </div>
-  <div>
-    <div class="emb">${embroidery()}</div>
-    <p class="small muted" style="margin-top:10px">Il tuo ricamo: ogni unità completata ricama un motivo, come su una ${say('вишива`нка')}. ${doneUnits ? `Motivi finiti: ${doneUnits + (alphaProg() === 1 ? 1 : 0)} su 25.` : 'Il riquadro giallo è la tua prossima tappa.'} Tocca un motivo per aprirlo.</p>
-  </div></div>`;
-  app.querySelectorAll('[data-sec]').forEach(a => a.addEventListener('click', () => { const id = +a.getAttribute('href').split('-')[1]; US(id).cur = a.dataset.sec; save(); }));
-}
-
 function vCorso() {
-  const lv = [['A1.1', 'Le basi', 1, 8], ['A1.2', 'La vita quotidiana', 9, 16], ['A2', 'Verso l\'indipendenza', 17, 24]];
-  const ap = alphaProg();
-  const row = u => { const p = unitProg(u.id), d = S.units[u.id] && S.units[u.id].done; return `<a class="unit ${d ? 'done' : ''}" href="#unit-${u.id}"><div class="num">${u.id}</div><div><div class="t">${escT(st(u.title))} <span class="muted" style="font-weight:400">· ${esc(u.titleIt)}</span></div><div class="s">${esc(u.goal)}</div></div><div class="bar" title="${Math.round(p * 100)}%"><i style="width:${p * 100}%"></i></div></a>`; };
-  app.innerHTML = `<h1>Il corso</h1><p class="lead">24 unità dal livello zero all'A2. Ognuna: parole, frasi, dialogo, grammatica spiegata in italiano, esercizi, cultura e una missione. Consiglio: un'unità ogni 3–4 giorni, ripasso tutti i giorni.</p>
-  <div class="units" style="margin-top:20px"><a class="unit ${ap === 1 ? 'done' : ''}" href="#alfabeto"><div class="num">А</div><div><div class="t">Alfabeto <span class="muted" style="font-weight:400">· 5 lezioni</span></div><div class="s">Leggere il cirillico e pronunciarlo bene.</div></div><div class="bar"><i style="width:${ap * 100}%"></i></div></a></div>
-  ${lv.map(([c, n, a, b]) => { const us = UNITS.filter(u => u.id >= a && u.id <= b); return `<div class="lvl"><h2 style="margin:0">${c}</h2><span>${n} · unità ${a}–${b}</span></div><div class="units">${us.length ? us.map(row).join('') : '<p class="muted">Queste unità non sono ancora state caricate.</p>'}</div>`; }).join('')}`;
+  const lv = [['A1.1', 'Le basi', 1, 8], ['A1.2', 'La vita quotidiana', 9, 16], ['A2', 'Verso l\'indipendenza', 17, 24], ['A2+', 'I casi al plurale e il movimento', 25, 28], ['B1', 'Parlare davvero', 29, 40]];
+  const ap = window.PATH ? PATH.alphaProg() : alphaProg(), nx = nextStep();
+  const row = u => { const p = unitProg(u.id), d = p >= 1; return `<a class="unit ${d ? 'done' : ''}" href="#unit-${u.id}"><div class="num">${u.id}</div><div><div class="t">${escT(st(u.title))} <span class="muted" style="font-weight:400">· ${esc(u.titleIt)}</span></div><div class="s">${esc(u.goal)}</div></div><div class="bar" title="${Math.round(p * 100)}%"><i style="width:${p * 100}%"></i></div></a>`; };
+  app.innerHTML = `<h1>Mappa del corso</h1><p class="lead">L'ordine del percorso: alfabeto, poi ${UNITS.length} unità dal livello zero al B1, con il lessico più frequente inserito tra un'unità e l'altra. <b>Studia</b> ti porta sempre al passo successivo. Da qui puoi aprire qualsiasi unità per consultarla.</p>
+  ${nx ? `<div class="row" style="margin:14px 0 4px"><a class="btn y" href="#studio">Riprendi: ${esc(nx.label)}</a></div>` : ''}
+  <div class="units" style="margin-top:20px"><a class="unit ${ap >= 1 ? 'done' : ''}" href="#alfabeto"><div class="num">А</div><div><div class="t">Alfabeto <span class="muted" style="font-weight:400">· ${AL.length} lezioni</span></div><div class="s">Leggere, pronunciare e scrivere a mano le 33 lettere.</div></div><div class="bar"><i style="width:${ap * 100}%"></i></div></a></div>
+  ${lv.map(([c, n, a, b]) => { const us = UNITS.filter(u => u.id >= a && u.id <= b); return us.length ? `<div class="lvl"><h2 style="margin:0">${c}</h2><span>${n} · unità ${a}–${b}</span></div><div class="units">${us.map(row).join('')}</div>` : ''; }).join('')}`;
 }
 
 function vUnit(id) {
@@ -547,16 +469,15 @@ function showSec(u, k) {
     $('#go').onclick = () => runner(box, unitExercises(u), {title: `Unità ${u.id} · esercizi`, xp: 2, onQuit: () => showSec(u, 'esercizi'),
       onDone: (sc, rb) => {
         const st_ = US(u.id); st_.best = Math.max(st_.best || 0, sc);
-        if (sc >= 0.8 && !st_.done) { st_.done = true; addXP(30); addCards(u.words, 'u' + u.id); addCards(u.phrases, 'u' + u.id); toast(`Unità ${u.id} completata: un nuovo motivo nel tuo ricamo!`); }
+        if (sc >= 0.8 && !st_.done) { st_.done = true; addXP(30); addCards(u.words, 'u' + u.id); addCards(u.phrases, 'u' + u.id); toast(`Unità ${u.id}: esercizi superati.`); }
         save();
-        rb.innerHTML = `<button class="btn ghost" id="again">Rifai gli esercizi</button><button class="btn" id="tocul">Cultura e missione →</button>`;
+        rb.innerHTML = `<button class="btn ghost" id="again">Rifai gli esercizi</button><button class="btn" id="tocul">Cultura →</button>`;
         $('#again').onclick = () => showSec(u, 'esercizi');
         $('#tocul').onclick = () => showSec(u, 'cultura');
         tabs(u, 'esercizi');
       }});
   } else {
-    box.innerHTML = `<div class="rich">${rich(st(u.culture || ''))}</div><div class="mission"><h3>La tua missione</h3><p>${rich(escT(u.mission || ''))}</p><label class="ck"><input type="checkbox" id="mis" ${s.mission ? 'checked' : ''}> Missione compiuta</label></div>${finishBar(u, k)}`;
-    $('#mis').onchange = e => { const st_ = US(u.id); if (e.target.checked && !st_.mission) { addXP(10); toast('Bravo! +10 XP'); } st_.mission = e.target.checked; save(); };
+    box.innerHTML = `<div class="rich">${rich(st(u.culture || ''))}</div>${u.mission ? `<div class="mission"><h3>Esercizio di produzione</h3><p>${rich(escT(u.mission))}</p></div>` : ''}${finishBar(u, k)}`;
     bindFinish(u, k);
   }
 }
@@ -597,8 +518,8 @@ function letterCard(L) {
 }
 function vAlfabeto() {
   const byUp = Object.fromEntries(AB.map(l => [l.up, l]));
-  app.innerHTML = `<h1>L'alfabeto ucraino</h1><p class="lead">33 lettere. Sembra tanto, ma 7 le conosci già, 7 sono «falsi amici» e le altre si imparano in pochi giorni. Segui le 5 lezioni in ordine: alla fine leggerai qualsiasi parola.</p>
-  <div class="lessons" style="margin-top:18px">${AL.map(l => `<a class="lesson ${alphaDone(l.g) ? 'done' : ''}" href="#alfabeto-${l.g}"><div class="small muted">Lezione ${l.g}${alphaDone(l.g) ? ' · completata ✓' : ''}</div><div class="glyphs">${AB.filter(x => x.g === l.g).map(x => x.up).join(' ')}</div><b>${esc(l.title)}</b><div class="small muted">${esc(l.sub)}</div></a>`).join('')}</div>
+  app.innerHTML = `<h1>L'alfabeto ucraino</h1><p class="lead">33 lettere: 7 le conosci già, 7 sono «falsi amici», le altre sono nuove. Questa pagina è il riferimento. Lo studio vero si fa nel percorso: una lettera alla volta, ascoltata, ricalcata e scritta a memoria con la Pencil.</p>
+  <div class="lessons" style="margin-top:18px">${AL.map(l => `<a class="lesson ${alphaDone(l.g) ? 'done' : ''}" href="#passo-a${l.g}"><div class="small muted">Lezione ${l.g}${alphaDone(l.g) ? ' · completata ✓' : ''}</div><div class="glyphs">${AB.filter(x => x.g === l.g).map(x => x.up).join(' ')}</div><b>${esc(l.title)}</b><div class="small muted">${esc(l.sub)}</div></a>`).join('')}</div>
   <h2 style="margin-top:36px">Tutte le lettere, in ordine</h2><p class="small muted">Tocca una lettera per vederne i dettagli e sentirla. Il puntino rosso segna i falsi amici.</p>
   <div class="grid2"><div class="abc">${[...ORDER].map(c => { const L = byUp[c]; return L ? `<button class="lt ${L.g === 2 ? 'g2' : ''}" data-l="${c}"><b>${L.up}${L.lo}</b><span>${escT(L.tr)}</span></button>` : ''; }).join('')}</div><div id="ld">${letterCard(byUp['Ї'] || AB[0])}</div></div>
   <h2 style="margin-top:36px">Chiave di lettura</h2><p>Sotto ogni parola dell'app trovi una trascrizione pensata per chi parla italiano. L'accento grafico (á, é…) indica la sillaba accentata: in ucraino l'accento è libero e va imparato con ogni parola, per questo lo segniamo sempre.</p>
@@ -649,52 +570,60 @@ function vAlphaLesson(g) {
 
 /* ---------- ripasso ---------- */
 function vRipasso() {
-  const ids = dueIds(), all = Object.values(S.cards), t = today();
-  const learned = all.filter(c => c.ivl >= 21).length, young = all.filter(c => c.reps > 0 && c.ivl < 21).length;
-  const fc = Array.from({length: 7}, (_, i) => all.filter(c => (i === 0 ? c.due <= t : c.due === t + i)).length);
-  const mx = Math.max(1, ...fc);
-  const days = ['oggi', 'domani', '+2', '+3', '+4', '+5', '+6'];
-  app.innerHTML = `<h1>Ripasso</h1><p class="lead">La ripetizione dilazionata ti mostra ogni parola poco prima che tu la dimentichi. Pochi minuti al giorno, tutti i giorni: è il segreto per ricordare migliaia di parole.</p>
-  <div class="tiles"><div class="tile"><b>${ids.length}</b><span>da ripassare ora</span></div><div class="tile"><b>${all.length}</b><span>carte nel mazzo</span></div><div class="tile"><b>${young}</b><span>in apprendimento</span></div><div class="tile"><b>${learned}</b><span>consolidate (intervallo ≥ 3 settimane)</span></div></div>
-  <div class="row"><button class="btn y" id="go" ${ids.length ? '' : 'disabled'}>Ripassa ${ids.length ? ids.length + ' carte' : ''}</button><button class="btn ghost" id="ex" ${all.length ? '' : 'disabled'}>Allenamento extra (20 carte a caso)</button></div>
-  ${all.length ? '' : '<p class="muted" style="margin-top:14px">Il mazzo è vuoto: completa la prima lezione dell\'alfabeto o la sezione Parole di un\'unità.</p>'}
+  const ids = dueIds(), all = Object.values(S.cards), now = Date.now(), H = 3600e3;
+  const learned = all.filter(c => !c.lrn && c.ivl >= 21).length, lrn = all.filter(c => c.lrn).length;
+  const fc = [['adesso', c => c.due <= now], ['entro 1 ora', c => c.due > now && c.due <= now + H], ['entro 24 ore', c => c.due > now + H && c.due <= now + 24 * H], ['tra 1–2 giorni', c => c.due > now + 24 * H && c.due <= now + 48 * H], ['tra 3–7 giorni', c => c.due > now + 48 * H && c.due <= now + 168 * H], ['più avanti', c => c.due > now + 168 * H]].map(([l, f]) => [l, all.filter(f).length]);
+  const mx = Math.max(1, ...fc.map(x => x[1]));
+  app.innerHTML = `<h1>Ripasso</h1><p class="lead">Ogni voce torna poco prima che tu la dimentichi: dopo 10 minuti, dopo un'ora, il giorno dopo, poi a intervalli sempre più lunghi. Nel percorso guidato il ripasso compare da solo quando serve; qui puoi farlo quando vuoi.</p>
+  <div class="tiles"><div class="tile"><b>${ids.length}</b><span>da ripassare adesso</span></div><div class="tile"><b>${all.length}</b><span>voci nel mazzo</span></div><div class="tile"><b>${lrn}</b><span>in apprendimento (minuti e ore)</span></div><div class="tile"><b>${learned}</b><span>consolidate (intervallo ≥ 3 settimane)</span></div></div>
+  <div class="row"><button class="btn y" id="go" ${ids.length ? '' : 'disabled'}>Ripassa ${ids.length ? ids.length + ' voci' : ''}</button><button class="btn ghost" id="ex" ${all.length ? '' : 'disabled'}>Allenamento libero (20 voci a caso)</button></div>
+  ${all.length ? '' : '<p class="muted" style="margin-top:14px">Il mazzo è vuoto: le voci entrano qui man mano che avanzi nel percorso.</p>'}
   <div id="srs" style="margin-top:22px"></div>
-  <div class="grid2" style="margin-top:30px"><div class="card plain"><h3>Carte in arrivo</h3>${fc.map((n, i) => `<div class="row small" style="margin:6px 0"><span style="width:4.5em">${days[i]}</span><div class="goal" style="flex:1"><i style="width:${n / mx * 100}%;background:var(--blue)"></i></div><span style="width:2.5em;text-align:right">${n}</span></div>`).join('')}</div>
-  <div class="card plain"><h3>Come valutarti</h3><p class="small"><b>Di nuovo</b>: non la ricordavi, la rivedi tra poco. <b>Difficile</b>: ricordata con fatica. <b>Bene</b>: ricordata. <b>Facile</b>: immediata. Sii onesto: l'algoritmo funziona solo se lo sei. Tasti: spazio per girare, 1–4 per valutare.</p><p class="small muted">Dalla seconda ripetizione alcune carte ti chiedono di scrivere la parola in ucraino: è più faticoso ma fissa la memoria molto meglio.</p></div></div>`;
-  $('#go').onclick = () => srs(ids, true);
-  $('#ex').onclick = () => srs(pick(Object.keys(S.cards), 20), false);
+  <div class="grid2" style="margin-top:30px"><div class="card plain"><h3>Scadenze</h3>${fc.map(([l, n]) => `<div class="row small" style="margin:6px 0"><span style="width:8em">${l}</span><div class="goal" style="flex:1"><i style="width:${n / mx * 100}%"></i></div><span style="width:3em;text-align:right">${n}</span></div>`).join('')}</div>
+  <div class="card plain"><h3>Come valutarti</h3><p class="small"><b>Di nuovo</b>: non la ricordavi, torna tra un minuto. <b>Difficile</b>: ricordata con fatica. <b>Bene</b>: ricordata. <b>Facile</b>: immediata. Valutati con onestà: gli intervalli dipendono da questo. Tasti: spazio per girare, 1–4 per valutare.</p><p class="small muted">Le carte alternano tre direzioni: dall'ucraino all'italiano, dall'italiano all'ucraino (la più faticosa, e quella che ti fa parlare) e solo ascolto.</p></div></div>`;
+  $('#go').onclick = () => srs(ids, true, $('#srs'));
+  $('#ex').onclick = () => srs(pick(Object.keys(S.cards), 20), false, $('#srs'));
 }
-function srs(ids, real) {
-  const box = $('#srs'), q = shuffle(ids).sort((a, b) => S.cards[a].due - S.cards[b].due);
-  let n = 0, again = 0;
-  box.scrollIntoView({behavior: 'smooth'});
+function srs(ids, real, box, opt = {}) {
+  const q = shuffle(ids).sort((a, b) => S.cards[a].due - S.cards[b].due);
+  let n = 0;
+  if (!opt.onEnd) box.scrollIntoView({behavior: 'smooth'});
+  const canAudio = TTS.ok && TTS.vs.length;
+  const end = () => { onKey = null; header(); if (opt.onEnd) return opt.onEnd(n); box.innerHTML = `<div class="ex"><div class="result"><div class="score">${n}</div><p class="lead" style="margin:10px auto">${real ? 'voci ripassate. Non c\'è altro in scadenza adesso.' : 'voci di allenamento.'}</p><a class="btn" href="#studio">Torna al percorso</a></div></div>`; };
   const show = () => {
     onKey = null;
-    if (!q.length) { box.innerHTML = `<div class="ex"><div class="result"><div class="score">${n}</div><p class="lead" style="margin:10px auto">${real ? 'carte ripassate. Il mazzo di oggi è finito: ' + say('Чудо`во!') : 'carte di allenamento.'}</p><a class="btn" href="#oggi">Torna a Oggi</a></div></div>`; header(); return; }
+    if (!q.length) return end();
     const id = q[0], c = S.cards[id]; if (!c) { q.shift(); return show(); }
-    const mode = c.reps >= 2 && Math.random() < 0.5 ? 'p' : 'r';
+    const r = Math.random();
+    let mode = c.lrn && !c.step ? (r < .75 ? 'r' : 'a') : !c.lrn ? (r < .6 ? 'p' : r < .8 ? 'a' : 'r') : (r < .5 ? 'p' : 'r');
+    if (mode === 'a' && !canAudio) mode = 'r';
     let open = false;
+    const front = () => {
+      if (mode === 'r') return `<div class="small muted">Che cosa significa?</div><div class="front">${say(c.uk)}</div>${open ? `${trl(c.uk)}<div class="back">${escT(c.it)}</div>${exHtml(c)}` : ''}`;
+      if (mode === 'a') return `<div class="small muted">Ascolta: che cosa significa?</div><div><button class="btn y" data-say="${esc(plain(c.uk))}">${SPK} Ascolta di nuovo</button></div>${open ? `<div class="front" style="margin-top:10px">${say(c.uk)}</div>${trl(c.uk)}<div class="back">${escT(c.it)}</div>${exHtml(c)}` : ''}`;
+      return `<div class="small muted">Come si dice in ucraino? Dillo ad alta voce, poi controlla.</div><div class="front" style="font-size:28px">${escT(c.it)}</div>${open ? `<div class="back"><b class="uk" style="font-size:32px">${say(c.uk)}</b>${trl(c.uk)}</div><div id="cmp"></div>${exHtml(c)}` : `<div style="max-width:420px;margin:0 auto;width:100%"><input class="inp" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" lang="uk" placeholder="Scrivi qui (facoltativo)" aria-label="Risposta"><div class="preview" id="pv"></div>${kbTools()}</div>`}`;
+    };
     const draw = () => {
-      box.innerHTML = `<div class="ex"><div class="row"><span class="small muted">${real ? 'Ripasso' : 'Allenamento'} · restano ${q.length}</span><span class="sp"></span><button class="btn ghost sm" id="stop">Interrompi</button></div>
-      <div class="fc" style="margin-top:10px">${mode === 'r' ? `<div class="front">${say(c.uk)}</div>${open ? `${trl(c.uk)}<div class="back">${escT(c.it)}</div>${exHtml(c)}` : ''}` : `<div class="small muted">Come si dice in ucraino?</div><div class="front" style="font-size:28px">${escT(c.it)}</div>${open ? `<div class="back"><b class="uk" style="font-size:32px">${say(c.uk)}</b>${trl(c.uk)}</div><div id="cmp"></div>${exHtml(c)}` : `<div style="max-width:420px;margin:0 auto;width:100%"><input class="inp" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" lang="uk" placeholder="Scrivi qui (facoltativo)" aria-label="Risposta"><div class="preview" id="pv"></div>${kbTools()}</div>`}`}</div>
+      box.innerHTML = `<div class="ex"><div class="row"><span class="small muted">${real ? 'Ripasso' : 'Allenamento'} · restano ${q.length}</span><span class="sp"></span><button class="btn ghost sm" id="stop">${opt.onStop ? 'Rimanda il ripasso' : 'Interrompi'}</button></div>
+      <div class="fc" style="margin-top:10px">${front()}</div>
       ${open ? `<div class="grades">${[['Di nuovo', 0], ['Difficile', 1], ['Bene', 2], ['Facile', 3]].map(([l, g]) => `<button class="g${g}" data-g="${g}">${g + 1} · ${l}<small>${real ? fmtIvl(nextIvl(c, g)) : '—'}</small></button>`).join('')}</div>` : `<div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="op">Mostra la risposta (spazio)</button></div>`}</div>`;
-      $('#stop').onclick = () => { onKey = null; vRipasso(); };
+      $('#stop', box).onclick = () => { onKey = null; TTS.stop(); header(); if (opt.onStop) opt.onStop(n); else vRipasso(); };
       if (!open) {
-        if (mode === 'r') TTS.say(c.uk);
+        if (mode !== 'p') TTS.say(c.uk);
         const inp = $('#ans', box);
-        if (inp) { attachTranslit(inp, $('#pv', box)); attachKb(box, inp); setTimeout(() => inp.focus(), 60); }
+        if (inp) { attachTranslit(inp, $('#pv', box)); attachKb(box, inp); }
         const reveal = () => {
           const typed = inp ? norm(readInput(inp)) : '';
           open = true; draw(); TTS.say(c.uk);
           if (inp && typed) { const ok = typed === norm(c.uk), near = !ok && lev(typed, norm(c.uk)) <= 1; $('#cmp', box).innerHTML = `<p class="small" style="color:var(--${ok ? 'ok' : near ? 'mut' : 'bad'})">${ok ? 'Scritta perfettamente.' : near ? 'Quasi: un carattere di differenza.' : 'Hai scritto: ' + escT(typed)}</p>`; const sg = $(`.grades [data-g="${ok ? 2 : near ? 1 : 0}"]`, box); if (sg) sg.classList.add('sugg'); }
         };
-        $('#op').onclick = reveal;
+        $('#op', box).onclick = reveal;
         onKey = e => { if ((e.key === ' ' && !(e.target.closest && e.target.closest('input'))) || (e.key === 'Enter')) { e.preventDefault(); reveal(); } };
       } else {
         const rate = g => {
           q.shift(); n++;
-          if (real) { grade(id, g); addXP(1); } else addXP(1);
-          if (g === 0) { again++; q.splice(Math.min(4, q.length), 0, id); }
+          if (real) grade(id, g);
+          if (g === 0) q.splice(Math.min(4, q.length), 0, id);
           header(); show();
         };
         $$('.grades button', box).forEach(b => b.onclick = () => rate(+b.dataset.g));
@@ -710,16 +639,21 @@ function srs(ids, real) {
 function vGram(id) {
   if (!REF.length) { app.innerHTML = '<h1>Grammatica</h1><p class="muted">Il compendio non è stato caricato.</p>'; return; }
   const s = REF.find(x => x.id === id) || REF[0];
-  app.innerHTML = `<h1>Grammatica</h1><p class="lead">Il compendio da consultare quando vuoi: tutte le tabelle in un posto, spiegate in italiano.</p><nav class="gidx" aria-label="Argomenti">${REF.map(x => `<a href="#gram-${esc(x.id)}" class="${x === s ? 'on' : ''}">${esc(x.title)}</a>`).join('')}</nav><article class="rich" style="max-width:none"><h2>${esc(s.title)}</h2>${rich(st(s.html), true)}</article>`;
+  const unitNotes = UNITS.map(u => `<a href="#unit-${u.id}" data-gu="${u.id}">${u.id}. ${(u.grammar || []).map(g => escT(st(g.title))).join(' · ')}</a>`).join('');
+  app.innerHTML = `<h1>Grammatica</h1><p class="lead">Il compendio da consultare: tutte le tabelle in un posto, spiegate in italiano. Sotto, l'indice delle spiegazioni di ogni unità.</p><nav class="gidx" aria-label="Argomenti">${REF.map(x => `<a href="#gram-${esc(x.id)}" class="${x === s ? 'on' : ''}">${esc(x.title)}</a>`).join('')}</nav><article class="rich" style="max-width:none"><h2>${esc(s.title)}</h2>${rich(st(s.html), true)}</article>
+  <h2 style="margin-top:40px">Le spiegazioni delle unità</h2><div class="uidx">${unitNotes}</div>`;
+  $$('[data-gu]').forEach(a => a.addEventListener('click', () => { US(+a.dataset.gu).cur = 'grammatica'; save(); }));
 }
 function vFrasario() {
-  app.innerHTML = `<h1>Frasario di sopravvivenza</h1><p class="lead">Le frasi che servono davvero, per situazione. Ascoltale, ripetile e aggiungi al ripasso quelle che ti servono.</p><input class="inp" id="fs" placeholder="Cerca in italiano o in ucraino…" aria-label="Cerca nel frasario" style="max-width:480px;margin:6px 0 22px"><div id="pbl"></div>`;
+  app.innerHTML = `<h1>Frasario</h1><p class="lead">Le frasi che servono davvero, per situazione: quello che dici tu e quello che ti diranno (segnato con <span class="hear">ti diranno</span>). Tocca una frase per ascoltarla; puoi aggiungere al ripasso le situazioni che ti servono.</p><input class="inp" id="fs" placeholder="Cerca in italiano o in ucraino…" aria-label="Cerca nel frasario" style="max-width:480px;margin:6px 0 14px"><nav class="gidx" id="pbn"></nav><div id="pbl"></div>`;
+  $('#pbn').innerHTML = PB.map((c, ci) => `<a href="#" data-j="${ci}">${esc(c.cat)}</a>`).join('');
+  $$('#pbn [data-j]').forEach(a => a.onclick = e => { e.preventDefault(); const t = $('#pb-' + a.dataset.j); if (t) t.scrollIntoView({behavior: 'smooth'}); });
   const draw = f => {
-    const nf = norm(f || '');
+    const nf = norm(f || ''), fi = (f || '').toLowerCase();
     $('#pbl').innerHTML = PB.map((c, ci) => {
-      const items = c.items.filter(p => !nf || norm(p.uk).includes(nf) || p.it.toLowerCase().includes(nf));
+      const items = c.items.filter(p => !nf || norm(p.uk).includes(nf) || p.it.toLowerCase().includes(fi));
       if (!items.length) return '';
-      return `<section style="margin-bottom:30px"><div class="row" style="margin-bottom:10px"><h2 style="margin:0">${esc(c.cat)}</h2><span class="sp"></span><button class="btn ghost sm" data-add="${ci}">Aggiungi al ripasso</button></div><div class="lines">${items.map(p => `<div class="line" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="uk">${say(p.uk)}</div>${S.settings.translit ? `<div class="tr">${escT(tr(p.uk))}</div>` : ''}<div class="it">${escT(p.it)}</div></div>${spk(p.uk)}</div>`).join('')}</div></section>`;
+      return `<section id="pb-${ci}" style="margin-bottom:30px"><div class="row" style="margin-bottom:6px"><h2 style="margin:0">${esc(c.cat)}</h2><span class="sp"></span><button class="btn ghost sm" data-add="${ci}">Aggiungi al ripasso</button></div>${c.intro ? `<p class="small muted" style="margin-top:0">${rich(escT(c.intro))}</p>` : ''}<div class="lines">${items.map(p => `<div class="line" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="uk">${p.hear ? '<span class="hear">ti diranno</span> ' : ''}${say(p.uk)}</div>${S.settings.translit ? `<div class="tr">${escT(tr(p.uk))}</div>` : ''}<div class="it">${escT(p.it)}</div>${p.note ? `<div class="small muted">${rich(escT(p.note))}</div>` : ''}</div>${spk(p.uk)}</div>`).join('')}</div></section>`;
     }).join('') || '<p class="muted">Nessuna frase trovata.</p>';
     $$('[data-add]').forEach(b => b.onclick = () => { const n = addCards(PB[+b.dataset.add].items, 'frasario'); toast(n ? `${n} frasi aggiunte al ripasso` : 'Sono già tutte nel ripasso'); header(); });
   };
@@ -728,70 +662,15 @@ function vFrasario() {
   if (!PB.length) $('#pbl').innerHTML = '<p class="muted">Il frasario non è stato caricato.</p>';
 }
 
-/* ---------- piano di studio ---------- */
-function vPiano() {
-  app.innerHTML = `<h1>Il tuo piano di studio</h1><p class="lead">L'ucraino è una lingua impegnativa per un italiano: alfabeto nuovo, sette casi, accento mobile. Ma è regolare, si scrive come si pronuncia e ha moltissime parole in comune con le lingue europee. Con 30–45 minuti al giorno il percorso realistico è questo.</p>
-  <div class="tiles" style="margin-top:18px"><div class="tile"><b>1 sett.</b><span>per leggere il cirillico</span></div><div class="tile"><b>3 mesi</b><span>per l'A1: presentarti, ordinare, chiedere</span></div><div class="tile"><b>6–7 mesi</b><span>per l'A2: conversazioni quotidiane</span></div><div class="tile"><b>12–18 mesi</b><span>per il B1: cavartela da solo in Ucraina</span></div></div>
-  <p class="small muted">Stime indicative per 30–45 minuti al giorno, tutti i giorni. Il Foreign Service Institute americano colloca l'ucraino tra le lingue che richiedono circa 1100 ore di lezione per una competenza professionale.</p>
-
-  <div class="grid2" style="margin-top:30px"><div>
-  <h2>La sessione quotidiana</h2>
-  <div class="sched">
-    <div class="it"><div class="h">0–10′</div><div><b>Ripasso</b> nella sezione Ripasso. Mai saltarlo: è la parte che ti fa ricordare. Se hai solo 10 minuti, fai solo questo.</div></div>
-    <div class="it"><div class="h">10–25′</div><div><b>Nuova lezione</b>: una o due sezioni dell'unità in corso. Leggi ad alta voce ogni parola.</div></div>
-    <div class="it"><div class="h">25–35′</div><div><b>Ascolto e shadowing</b> sul dialogo: ascolta, ripeti subito imitando l'intonazione. Poi una canzone o un video in ucraino.</div></div>
-    <div class="it"><div class="h">35–45′</div><div><b>Produzione</b>: scrivi 3–5 frasi tue con le parole nuove, o registrati mentre parli. La missione dell'unità va qui.</div></div>
-  </div>
-  <h2 style="margin-top:28px">La settimana tipo</h2>
-  <div class="sched">
-    <div class="it"><div class="h">Lun–Ven</div><div>Sessione completa. Ritmo consigliato: un'unità ogni 3–4 giorni.</div></div>
-    <div class="it"><div class="h">Sabato</div><div>Ripasso + contenuto autentico: una canzone con testo, un episodio di un cartone, un video breve.</div></div>
-    <div class="it"><div class="h">Domenica</div><div>Ripasso + missione + rileggi la grammatica della settimana nel compendio.</div></div>
-  </div></div>
-  <div>
-  <h2>Le 7 regole del metodo</h2>
-  <ol class="rich" style="padding-left:1.2em">
-    <li><b>Tutti i giorni batte tanto una volta.</b> 30 minuti ogni giorno valgono più di 4 ore la domenica. La serie in alto ti tiene onesto.</li>
-    <li><b>Ad alta voce, sempre.</b> Leggere in silenzio non allena la bocca. Pronuncia ogni parola, ogni frase, ogni battuta.</li>
-    <li><b>L'accento fa parte della parola.</b> Impara «молоко́», non «молоко». Per questo lo segniamo ovunque.</li>
-    <li><b>Frasi intere, non parole isolate.</b> «Мене звати…» si impara come blocco; la grammatica la capisci dopo.</li>
-    <li><b>Grammatica a piccole dosi.</b> Un caso alla volta, sempre con esempi. Non serve memorizzare tabelle intere il primo giorno.</li>
-    <li><b>Sbaglia presto e spesso.</b> Le risposte sbagliate tornano finché non le sai: è così che si impara.</li>
-    <li><b>Usa la lingua da subito.</b> Le missioni ti spingono fuori dall'app: etichette in casa, messaggi, registrazioni, un tandem con un madrelingua.</li>
-  </ol></div></div>
-
-  <h2 style="margin-top:34px">La mappa dei 12 mesi</h2>
-  <div class="phase"><h3>Settimana 1 · Alfabeto</h3><p>Le 5 lezioni dell'alfabeto, una al giorno, più il test finale. Obiettivo: leggere qualsiasi parola, anche lentamente. Installa la tastiera ucraina sul telefono.</p></div>
-  <div class="phase"><h3>Settimane 2–9 · A1.1, unità 1–8</h3><p>Saluti, presentazioni, famiglia, numeri, i due gruppi di verbi, aggettivi. Alla fine sai presentarti, parlare della tua famiglia e della tua giornata con frasi semplici. Inizia ad ascoltare musica ucraina.</p></div>
-  <div class="phase p2"><h3>Settimane 10–17 · A1.2, unità 9–16</h3><p>Cibo, acquisti, luoghi, spostamenti, orari, passato, possesso, genitivo. Alla fine ordini al bar, compri al mercato, chiedi dove si trova qualcosa e racconti cosa hai fatto ieri. Momento giusto per un primo tandem o una lezione con un tutor.</p></div>
-  <div class="phase p3"><h3>Settimane 18–26 · A2, unità 17–24</h3><p>Futuro, aspetto verbale, strumentale, dativo, salute, città, imperativo, vocativo. Alla fine sostieni conversazioni quotidiane e hai visto tutti e sette i casi. Ripassa il compendio di grammatica sezione per sezione.</p></div>
-  <div class="phase p4"><h3>Mesi 7–12 · Verso il B1</h3><p>Il ripasso quotidiano continua (aggiungi nuove parole dal frasario e dai tuoi contenuti). Aggiungi: una conversazione a settimana con un madrelingua, un podcast per studenti, video con sottotitoli ucraini, i primi testi semplici. Scrivi un breve diario in ucraino.</p></div>
-
-  <h2 style="margin-top:34px">Risorse oltre l'app</h2>
-  <div class="res">
-    <div class="card plain"><h3>Ascoltare</h3><p class="small">Il podcast e il sito <b>Ukrainian Lessons</b> (ukrainianlessons.com, in inglese) sono tra le risorse più complete per studenti. Musica in ucraino: Океан Ельзи, ДахаБраха, Go_A, KALUSH, Jamala. Il servizio pubblico <b>Суспільне</b> (suspilne.media) per notizie e video.</p></div>
-    <div class="card plain"><h3>Pronuncia e dizionari</h3><p class="small"><b>Forvo</b> per sentire parole pronunciate da madrelingua. <b>Goroh</b> (goroh.pp.ua) per accento, declinazioni e coniugazioni di qualsiasi parola. <b>Wiktionary</b> in inglese ha tabelle complete per le parole ucraine.</p></div>
-    <div class="card plain"><h3>Parlare</h3><p class="small">Tutor e insegnanti madrelingua su piattaforme come <b>italki</b> o <b>Preply</b>. Scambio linguistico gratuito con app come <b>Tandem</b> o <b>HelloTalk</b>: molti ucraini studiano l'italiano.</p></div>
-    <div class="card plain"><h3>Guardare</h3><p class="small">Il film d'animazione <b>Мавка. Лісова пісня</b> (2023) in lingua originale ucraina, con sottotitoli. Su YouTube cerca video per studenti di ucraino e vlog di ucraini con sottotitoli.</p></div>
-  </div>
-
-  <div class="grid2" style="margin-top:34px"><div class="card plain"><h2>Come usare questa app</h2><ul class="small" style="padding-left:1.1em">
-    <li>Ogni giorno apri <b>Oggi</b> e segui i tre passi.</li>
-    <li>Ogni parola ucraina è cliccabile: la senti pronunciata. L'audio è migliore in <b>Microsoft Edge</b> (voci naturali) o sul telefono.</li>
-    <li>Negli esercizi puoi scrivere con la tastiera ucraina, con quella sullo schermo o in caratteri latini con la traslitterazione automatica (sh → ш, ch → ч, zh → ж, kh → х, ja → я, ju → ю, je → є, ji → ї, w → щ, c → ц, q → ь).</li>
-    <li>Il progresso resta in questo browser: ogni tanto copia un backup dalla pagina Progressi.</li>
-  </ul></div><div class="card plain"><h2>Scrivere in ucraino</h2><p class="small">Su Windows 11: Impostazioni › Ora e lingua › Lingua e area geografica › Aggiungi una lingua › Українська. Passi da una tastiera all'altra con Win + Spazio. Sul telefono aggiungi l'ucraino nelle impostazioni della tastiera. Trovi la mappa dei tasti nel <a href="#gram-tastiera">compendio</a>.</p></div></div>`;
-  app.innerHTML = rich(app.innerHTML);
-}
-
 /* ---------- progressi e impostazioni ---------- */
 function vProgressi() {
-  const all = Object.values(S.cards), doneU = UNITS.filter(u => S.units[u.id] && S.units[u.id].done).length;
-  const days = Object.values(S.xp).filter(v => v > 0).length;
-  app.innerHTML = `<h1>Progressi</h1>
-  <div class="tiles"><div class="tile"><b>${streak()}</b><span>giorni di fila</span></div><div class="tile"><b>${days}</b><span>giorni di studio</span></div><div class="tile"><b>${totalXP()}</b><span>XP totali</span></div><div class="tile"><b>${all.length}</b><span>parole e frasi nel mazzo</span></div><div class="tile"><b>${all.filter(c => c.ivl >= 21).length}</b><span>consolidate</span></div><div class="tile"><b>${doneU}/${UNITS.length || 24}</b><span>unità completate</span></div></div>
-  <div class="grid2"><div><h2>Ultime 20 settimane</h2><div class="emb heat">${heatmap(20)}</div><p class="small muted" style="margin-top:8px">Ogni punto è un giorno: crocetta piccola = hai studiato, crocetta rossa = obiettivo raggiunto.</p></div>
-  <div><h2>Il ricamo</h2><div class="emb">${embroidery()}</div></div></div>
+  const all = Object.values(S.cards), secs = Object.values(S.time || {}).reduce((a, b) => a + b, 0);
+  const fmtH = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min`; };
+  const pp = window.PATH ? PATH.stats() : {done: 0, total: 0};
+  const doneU = UNITS.filter(u => unitProg(u.id) >= 1).length;
+  const acc = S.revs ? Math.round((S.revOk || 0) / S.revs * 100) + '%' : '–';
+  app.innerHTML = `<h1>Progressi e impostazioni</h1>
+  <div class="tiles"><div class="tile"><b>${fmtH(secs)}</b><span>di studio attivo</span></div><div class="tile"><b>${pp.total ? Math.round(pp.done / pp.total * 100) : 0}%</b><span>del percorso (${pp.done} passi su ${pp.total})</span></div><div class="tile"><b>${doneU}/${UNITS.length}</b><span>unità completate</span></div><div class="tile"><b>${all.length}</b><span>voci nel mazzo</span></div><div class="tile"><b>${all.filter(c => !c.lrn && c.ivl >= 21).length}</b><span>consolidate</span></div><div class="tile"><b>${acc}</b><span>risposte ricordate nel ripasso (${S.revs || 0})</span></div></div>
 
   <h2 style="margin-top:34px">Impostazioni</h2>
   <div class="card plain" style="display:grid;gap:14px;max-width:720px">
@@ -801,45 +680,47 @@ function vProgressi() {
     <label class="ck"><input type="checkbox" id="o1" ${S.settings.stress ? 'checked' : ''}> Mostra l'accento tonico (молоко́)</label>
     <label class="ck"><input type="checkbox" id="o2" ${S.settings.translit ? 'checked' : ''}> Mostra la trascrizione per italiani (molokó)</label>
     <label class="ck"><input type="checkbox" id="o3" ${S.settings.tin ? 'checked' : ''}> Traslitterazione automatica quando scrivi in caratteri latini</label>
-    <label class="f">Obiettivo giornaliero <select id="gl">${[[20, 'Leggero · 20 XP (circa 15 min)'], [40, 'Regolare · 40 XP (circa 30 min)'], [60, 'Serio · 60 XP (circa 45 min)'], [100, 'Intenso · 100 XP (oltre un\'ora)']].map(([v, l]) => `<option value="${v}" ${S.settings.goal === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
   </div>
 
   <h2 style="margin-top:34px">Backup</h2>
-  <div class="grid2"><div class="card plain"><h3>Esporta</h3><p class="small">Il progresso è salvato solo in questo browser. Copia il testo e conservalo (per esempio in una nota) per spostarlo su un altro dispositivo.</p><textarea id="bk" readonly aria-label="Backup">${esc(JSON.stringify(S))}</textarea><div class="row" style="margin-top:8px"><button class="btn sm" id="cp">Copia il backup</button></div></div>
+  <div class="grid2"><div class="card plain"><h3>Esporta</h3><p class="small">Il progresso è salvato solo su questo dispositivo. Copia il testo e conservalo (per esempio in una nota) per spostarlo su un altro dispositivo.</p><textarea id="bk" readonly aria-label="Backup">${esc(JSON.stringify(S))}</textarea><div class="row" style="margin-top:8px"><button class="btn sm" id="cp">Copia il backup</button></div></div>
   <div class="card plain"><h3>Importa</h3><p class="small">Incolla qui un backup per ripristinarlo. Sostituisce il progresso attuale.</p><textarea id="im" aria-label="Incolla il backup"></textarea><div class="row" style="margin-top:8px"><button class="btn sm" id="ib">Importa</button><span class="sp"></span><button class="btn red sm" id="rs">Azzera tutto</button></div><div id="rc"></div></div></div>`;
   $('#vo').onchange = e => { S.settings.voice = e.target.value; save(); TTS.load(); };
   $('#ra').oninput = e => { S.settings.rate = +e.target.value; $('#rv').textContent = S.settings.rate.toFixed(2); save(); };
   $('#o1').onchange = e => { S.settings.stress = e.target.checked; save(); };
   $('#o2').onchange = e => { S.settings.translit = e.target.checked; save(); };
   $('#o3').onchange = e => { S.settings.tin = e.target.checked; save(); };
-  $('#gl').onchange = e => { S.settings.goal = +e.target.value; save(); header(); };
-  $('#cp').onclick = async () => { try { await navigator.clipboard.writeText($('#bk').value); toast('Backup copiato'); } catch (e) { $('#bk').select(); toast('Seleziona il testo e copialo con Ctrl+C'); } };
-  $('#ib').onclick = () => { try { const j = JSON.parse($('#im').value); if (!j || j.v !== 1 || !j.cards) throw 0; localStorage.setItem(KEY, JSON.stringify(j)); S = load(); save(); header(); toast('Backup importato'); vProgressi(); } catch (e) { toast('Questo testo non è un backup valido'); } };
-  $('#rs').onclick = () => { $('#rc').innerHTML = `<div class="warn small">Cancellare tutto il progresso? Non si può annullare. <div class="row" style="margin-top:8px"><button class="btn red sm" id="ry">Sì, azzera</button><button class="btn ghost sm" id="rn">Annulla</button></div></div>`; $('#ry').onclick = () => { S = defState(); save(); header(); toast('Progresso azzerato'); location.hash = '#oggi'; }; $('#rn').onclick = () => { $('#rc').innerHTML = ''; }; };
+  $('#cp').onclick = async () => { try { await navigator.clipboard.writeText($('#bk').value); toast('Backup copiato'); } catch (e) { $('#bk').select(); toast('Seleziona il testo e copialo'); } };
+  $('#ib').onclick = () => { try { const j = JSON.parse($('#im').value); if (!j || !(j.v === 1 || j.v === 2) || !j.cards) throw 0; localStorage.setItem(KEY, JSON.stringify(j)); S = load(); save(); header(); toast('Backup importato'); vProgressi(); } catch (e) { toast('Questo testo non è un backup valido'); } };
+  $('#rs').onclick = () => { $('#rc').innerHTML = `<div class="warn small">Cancellare tutto il progresso? Non si può annullare. <div class="row" style="margin-top:8px"><button class="btn red sm" id="ry">Sì, azzera</button><button class="btn ghost sm" id="rn">Annulla</button></div></div>`; $('#ry').onclick = () => { S = defState(); save(); header(); toast('Progresso azzerato'); location.hash = '#studio'; }; $('#rn').onclick = () => { $('#rc').innerHTML = ''; }; };
 }
 
-/* ---------- moduli aggiuntivi (scrittura, letture, parole extra, modalità volo) ---------- */
-const API = {get S() { return S; }, save, addXP, header, toast, TTS, say, spk, trl, tr, st, plain, norm, esc, escT, rich, $, $$, shuffle, pick, lev,
-  runner, vocabEx, addCards, grade, nextIvl, fmtIvl, dueIds, srs, flash, AB, AL, UNITS, allWords, today, app, SPK, kbTools, attachKb, attachTranslit, readInput,
-  setKey: f => { onKey = f; }, alphaDone, nextStep, US, unitProg, exHtml, streak};
+/* ---------- moduli: scrittura e letture (extra.js), percorso guidato (path.js), consultazione (consult.js) ---------- */
+const API = {get S() { return S; }, save, addXP, header, toast, TTS, say, spk, trl, tr, st, plain, norm, esc, escT, rich, $, $$, shuffle, pick, lev, table,
+  runner, vocabEx, drillEx, unitExercises, alphaQuiz, addCards, grade, nextIvl, fmtIvl, dueIds, srs, flash, AB, AL, UNITS, PB, REF, allWords, today, app, SPK, kbTools, attachKb, attachTranslit, readInput,
+  setKey: f => { onKey = f; }, alphaDone, nextStep, US, exHtml};
 if (window.EXTRA) EXTRA.init(API);
+if (window.PATH) PATH.init(API);
+if (window.CONSULT) CONSULT.init(API);
 
 /* ---------- router ---------- */
 function route() {
   TTS.stop(); onKey = null;
-  const h = location.hash.slice(1) || 'oggi'; let m;
+  $$('.wpop').forEach(p => p.remove());
+  const h = location.hash.slice(1) || 'studio'; let m;
   if ((m = h.match(/^unit-(\d+)$/))) vUnit(+m[1]);
-  else if ((m = h.match(/^alfabeto-(\d+)$/))) vAlphaLesson(+m[1]);
+  else if ((m = h.match(/^alfabeto-(\d+)$/))) { location.replace('#passo-a' + m[1]); return; }
   else if ((m = h.match(/^gram-([\w-]+)$/))) vGram(m[1]);
+  else if (window.PATH && PATH.route(h)) {}
   else if (window.EXTRA && EXTRA.route(h)) {}
-  else ({oggi: vOggi, alfabeto: vAlfabeto, corso: vCorso, ripasso: vRipasso, grammatica: () => vGram(), frasario: vFrasario, piano: vPiano, progressi: vProgressi}[h] || vOggi)();
+  else if (window.CONSULT && CONSULT.route(h)) {}
+  else if ({alfabeto: 1, corso: 1, ripasso: 1, grammatica: 1, frasario: 1, progressi: 1}[h]) ({alfabeto: vAlfabeto, corso: vCorso, ripasso: vRipasso, grammatica: () => vGram(), frasario: vFrasario, progressi: vProgressi})[h]();
+  else { location.replace('#studio'); return; }
   setNav(); header(); window.scrollTo(0, 0);
 }
 document.addEventListener('click', e => {
   const s = e.target.closest('[data-say]');
   if (s) TTS.say(s.dataset.say, s.classList.contains('say') ? s : null);
-  const g = e.target.closest('g[data-go]');
-  if (g && g.dataset.go) location.hash = g.dataset.go;
   const r = e.target.closest('.reveal');
   if (r && !e.target.closest('.spk')) r.classList.toggle('open');
 });

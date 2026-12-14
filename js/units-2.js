@@ -38,7 +38,7 @@ UNITS.push(
     {uk:"Що ви ра`дите?", it:"Cosa mi consiglia?"},
     {uk:"Я хо`чу ка`ву з молоко`м.", it:"Voglio un caffè con il latte."},
     {uk:"Смачно`го!", it:"Buon appetito!"},
-    {uk:"Ду`же смачно`!", it:"Buonissimo! (Molto gustoso!)"},
+    {uk:"Ду`же сма`чно!", it:"Buonissimo! (Molto gustoso!)"},
     {uk:"Раху`нок, будь ла`ска.", it:"Il conto, per favore."},
     {uk:"Я вегетаріа`нець. / Я вегетаріа`нка.", it:"Sono vegetariano. / Sono vegetariana."}
   ],
@@ -52,7 +52,7 @@ UNITS.push(
       {who:"Офіціа`нтка", uk:"У нас ду`же смачні` варе`ники і борщ.", it:"Abbiamo dei varenyky e un borsch buonissimi."},
       {who:"Ма`рко", uk:"Тоді` я хо`чу борщ і хліб.", it:"Allora prendo il borsch e del pane."},
       {who:"Офіціа`нтка", uk:"Гара`зд. Ось ва`ша ка`ва і борщ. Смачно`го!", it:"Va bene. Ecco il suo caffè e il borsch. Buon appetito!"},
-      {who:"Ма`рко", uk:"Дя`кую! Ду`же смачно`! Раху`нок, будь ла`ска.", it:"Grazie! Buonissimo! Il conto, per favore."}
+      {who:"Ма`рко", uk:"Дя`кую! Ду`же сма`чно! Раху`нок, будь ла`ска.", it:"Grazie! Buonissimo! Il conto, per favore."}
     ]
   },
   grammar: [
@@ -61,7 +61,7 @@ UNITS.push(
       html: "<p>In italiano <i>il caffè</i> resta sempre uguale, sia che sia soggetto («il caffè è caldo») sia che sia oggetto («bevo il caffè»). In ucraino invece <b>la fine della parola cambia</b> secondo la funzione nella frase. Questi cambi si chiamano <b>casi</b>. Il primo caso dopo il nominativo (la forma del dizionario) è l'<b>accusativo</b> (знахі`дний відмі`нок): risponde alla domanda <b>що?</b> (che cosa?) o <b>кого`?</b> (chi?) dopo un verbo come хоті`ти, ї`сти, пи`ти, ба`чити, люби`ти.</p><p>Buona notizia: all'accusativo singolare cambiano <b>quasi solo i femminili</b>. Trucco: <b>-а diventa -у, -я diventa -ю</b>. Pensa a «una» che perde la «n»: ка`ва → ка`ву.</p><p>Attenzione a un'eccezione utilissima: вода` → во`ду (l'accento si sposta!).</p>",
       table: {head:["Genere","Nominativo (chi/che cosa?)","Accusativo (chi/che cosa vedo, voglio…?)"], rows:[
         ["femminile -а","ка`ва, ри`ба, сестра`","ка`ву, ри`бу, сестру`"],
-        ["femminile -я","ди`ня, Ма`рія","ди`ню, Ма`рію"],
+        ["femminile -я","ди`ня, Марі`я","ди`ню, Ма`рію"],
         ["maschile non animato","чай, сік, борщ","чай, сік, борщ (uguale)"],
         ["neutro","молоко`, м'я`со, вино`","молоко`, м'я`со, вино` (uguale)"],
         ["maschile animato","брат, друг","бра`та, дру`га (= genitivo)"]
@@ -658,7 +658,7 @@ UNITS.push(
 /* ============================================================ 15 */
 {
   id: 15,
-  title: "У мене` є…",
+  title: "У ме`не є…",
   titleIt: "Ho… Il possesso",
   goal: "Dire cosa hai e cosa non hai (persone, oggetti, animali, tempo), chiedere «hai…?» e rispondere.",
   words: [
@@ -684,14 +684,14 @@ UNITS.push(
     {uk:"подару`нок", it:"regalo (m.)"}
   ],
   phrases: [
-    {uk:"У мене` є брат і сестра`.", it:"Ho un fratello e una sorella."},
+    {uk:"У ме`не є брат і сестра`.", it:"Ho un fratello e una sorella."},
     {uk:"У тебе` є маши`на? — Ні, нема`є.", it:"Hai la macchina? — No, non ce l'ho."},
-    {uk:"У мене` нема`є ча`су.", it:"Non ho tempo."},
+    {uk:"У ме`не нема`є ча`су.", it:"Non ho tempo."},
     {uk:"У вас є пита`ння?", it:"Avete domande? / Ha domande?"},
     {uk:"Чи є у вас ка`ва?", it:"Avete del caffè?"},
     {uk:"У не`ї є кіт.", it:"Lei ha un gatto."},
     {uk:"Нема`є пробле`м!", it:"Nessun problema!"},
-    {uk:"У мене` є іде`я!", it:"Ho un'idea!"},
+    {uk:"У ме`не є іде`я!", it:"Ho un'idea!"},
     {uk:"Я ма`ю соба`ку.", it:"Ho un cane."}
   ],
   dialogue: {
@@ -700,19 +700,19 @@ UNITS.push(
       {who:"Гали`на", uk:"До`брий ве`чір! Ви на`ша нова` сусі`дка?", it:"Buonasera! Lei è la nostra nuova vicina?"},
       {who:"Джу`лія", uk:"Так! Мене` зва`ти Джу`лія. Я з Іта`лії.", it:"Sì! Mi chiamo Giulia. Sono italiana."},
       {who:"Гали`на", uk:"Ду`же приє`мно! Я Гали`на. У вас є кіт? Я ба`чила кота` на балко`ні.", it:"Piacere! Io sono Halyna. Lei ha un gatto? Ho visto un gatto sul balcone."},
-      {who:"Джу`лія", uk:"Ні, у мене` нема`є кота`. У мене` є соба`ка, Ло`ла.", it:"No, non ho un gatto. Ho un cane, Lola."},
-      {who:"Гали`на", uk:"О, у мене` теж є соба`ка!", it:"Oh, anch'io ho un cane!"},
+      {who:"Джу`лія", uk:"Ні, у ме`не нема`є кота`. У ме`не є соба`ка, Ло`ла.", it:"No, non ho un gatto. Ho un cane, Lola."},
+      {who:"Гали`на", uk:"О, у ме`не теж є соба`ка!", it:"Oh, anch'io ho un cane!"},
       {who:"Джу`лія", uk:"Чудо`во! Ми мо`жемо гуля`ти ра`зом.", it:"Fantastico! Possiamo passeggiare insieme."},
       {who:"Гали`на", uk:"Із задово`ленням! А у вас є пита`ння про буди`нок?", it:"Con piacere! Ha domande sul palazzo?"},
-      {who:"Джу`лія", uk:"Так, у мене` є одне` пита`ння: де тут по`шта?", it:"Sì, ho una domanda: dov'è la posta qui?"}
+      {who:"Джу`лія", uk:"Так, у ме`не є одне` пита`ння: де тут по`шта?", it:"Sì, ho una domanda: dov'è la posta qui?"}
     ]
   },
   grammar: [
     {
       title: "«Avere» all'ucraina: «presso di me c'è»",
-      html: "<p>Per dire «ho», l'ucraino preferisce una costruzione che suona come «<b>presso di me c'è</b>»: <b>у</b> + pronome al genitivo + <b>є</b>. Il nome posseduto resta al <b>nominativo</b>, perché grammaticalmente è il soggetto: У мене` є <b>маши`на</b> = «presso di me c'è una macchina».</p><p><b>є</b> non cambia mai: У мене` є брат. У мене` є дві сестри`. Nelle risposte brevi basta: <b>Так, є.</b></p><p>Accento: мене`, тебе` hanno l'accento sull'ultima sillaba.</p>",
+      html: "<p>Per dire «ho», l'ucraino preferisce una costruzione che suona come «<b>presso di me c'è</b>»: <b>у</b> + pronome al genitivo + <b>є</b>. Il nome posseduto resta al <b>nominativo</b>, perché grammaticalmente è il soggetto: У ме`не є <b>маши`на</b> = «presso di me c'è una macchina».</p><p><b>є</b> non cambia mai: У ме`не є брат. У ме`не є дві сестри`. Nelle risposte brevi basta: <b>Так, є.</b></p><p>Accento: мене`, тебе` hanno l'accento sull'ultima sillaba.</p>",
       table: {head:["Pronome","«Ho, hai…»","Italiano"], rows:[
-        ["я","у мене` є","ho"],
+        ["я","у ме`не є","ho"],
         ["ти","у тебе` є","hai"],
         ["він / воно`","у ньо`го є","lui ha"],
         ["вона`","у не`ї є","lei ha"],
@@ -724,7 +724,7 @@ UNITS.push(
     {
       title: "Нема`є + genitivo: «non ho»",
       html: "<p>Per la negazione, <b>є</b> diventa <b>нема`є</b> (colloquiale: нема`), e la cosa che manca passa al <b>genitivo</b>, il caso dell'«assenza». Lo studierai bene nell'unità 16; intanto impara queste forme frequentissime come blocchi:</p>",
-      table: {head:["У мене` є…","У мене` нема`є…"], rows:[
+      table: {head:["У ме`не є…","У ме`не нема`є…"], rows:[
         ["час","ча`су"],
         ["маши`на","маши`ни"],
         ["брат","бра`та"],
@@ -736,7 +736,7 @@ UNITS.push(
     },
     {
       title: "Il verbo ма`ти: anche «avere» esiste",
-      html: "<p>Esiste anche il verbo <b>ма`ти</b> (avere), regolare della prima coniugazione: я ма`ю, ти ма`єш, він ма`є, ми ма`ємо, ви ма`єте, вони` ма`ють. Qui l'oggetto va all'accusativo: <b>Я ма`ю соба`ку.</b></p><p>Nella conversazione quotidiana è più naturale <b>у мене` є</b>; ма`ти è comunissimo in espressioni fisse: <b>ма`ти час</b> (avere tempo), <b>ма`ти пра`во</b> (avere il diritto), <b>ма`ти ра`цію</b> (avere ragione): Ти ма`єш ра`цію! = Hai ragione!</p>"
+      html: "<p>Esiste anche il verbo <b>ма`ти</b> (avere), regolare della prima coniugazione: я ма`ю, ти ма`єш, він ма`є, ми ма`ємо, ви ма`єте, вони` ма`ють. Qui l'oggetto va all'accusativo: <b>Я ма`ю соба`ку.</b></p><p>Nella conversazione quotidiana è più naturale <b>у ме`не є</b>; ма`ти è comunissimo in espressioni fisse: <b>ма`ти час</b> (avere tempo), <b>ма`ти пра`во</b> (avere il diritto), <b>ма`ти ра`цію</b> (avere ragione): Ти ма`єш ра`цію! = Hai ragione!</p>"
     },
     {
       title: "Domande con чи",
@@ -745,28 +745,28 @@ UNITS.push(
   ],
   culture: "<p>Gli ucraini amano gli animali: cani e gatti sono ovunque, anche nei bar e negli uffici. Il cane più famoso del paese è <b>Патро`н</b>, un piccolo Jack Russell terrier del servizio di protezione civile, diventato nel 2022 un simbolo nazionale per il suo lavoro nel rilevamento di ordigni nella regione di Chernihiv.</p><p>Una curiosità di galateo: quando entri in una casa ucraina spesso ti offrono le pantofole (ка`пці). Toglierti le scarpe all'ingresso è la norma.</p>",
   drills: [
-    {type:"choice", q:"___ є брат. (io)", options:["Я","У мене`","Мене`"], answer:1},
+    {type:"choice", q:"___ є брат. (io)", options:["Я","У ме`не","Мене`"], answer:1},
     {type:"choice", q:"У ___ є маши`на? (tu)", options:["ти","тебе`","тобі`"], answer:1},
     {type:"choice", q:"У ___ є кіт. (lei)", options:["вона`","не`ї","ньо`го"], answer:1},
     {type:"fill", q:"У на___ є кварти`ра.", hint:"«noi»", answer:"с", accept:["с"]},
-    {type:"choice", q:"У мене` нема`є ___.", options:["час","ча`су","ча`сом"], answer:1, explain:"Dopo нема`є → genitivo: ча`су."},
+    {type:"choice", q:"У ме`не нема`є ___.", options:["час","ча`су","ча`сом"], answer:1, explain:"Dopo нема`є → genitivo: ча`су."},
     {type:"choice", q:"У ньо`го нема`є ___. (la macchina)", options:["маши`на","маши`ни","маши`ну"], answer:1},
     {type:"fill", q:"У не`ї нема`є кот___.", hint:"genitivo di кіт", answer:"а", accept:["а"], explain:"кіт → кота`."},
     {type:"fill", q:"Я ма`___ іде`ю.", hint:"ма`ти, «io»", answer:"ю", accept:["ю"]},
     {type:"choice", q:"У вас є соба`ка? — Так, ___.", options:["є","ма`ю","нема`є"], answer:0},
-    {type:"order", it:"Non ho tempo.", answer:"У мене` нема`є ча`су"},
+    {type:"order", it:"Non ho tempo.", answer:"У ме`не нема`є ча`су"},
     {type:"order", it:"Hai un cane?", answer:"У тебе` є соба`ка"},
     {type:"translate", it:"Nessun problema!", answer:["Нема`є пробле`м!","Нема` пробле`м!"]},
     {type:"translate", it:"Avete domande?", answer:["У вас є пита`ння?","Чи є у вас пита`ння?"]},
-    {type:"translate", it:"Ho un'idea!", answer:["У мене` є іде`я!","Я ма`ю іде`ю!"]}
+    {type:"translate", it:"Ho un'idea!", answer:["У ме`не є іде`я!","Я ма`ю іде`ю!"]}
   ],
-  mission: "Svuota lo zaino o la borsa sul tavolo e, oggetto per oggetto, di' cosa hai e cosa non hai: «У мене` є ключ. У мене` є телефо`н. У мене` нема`є парасо`льки…» (anche se non conosci il genitivo di tutto, prova e poi controlla)."
+  mission: "Svuota lo zaino o la borsa sul tavolo e, oggetto per oggetto, di' cosa hai e cosa non hai: «У ме`не є ключ. У ме`не є телефо`н. У ме`не нема`є парасо`льки…» (anche se non conosci il genitivo di tutto, prova e poi controlla)."
 },
 
 /* ============================================================ 16 */
 {
   id: 16,
-  title: "Родо`вий відмі`нок",
+  title: "Родови`й відмі`нок",
   titleIt: "Il genitivo: di, senza, da, dopo…",
   goal: "Usare il genitivo singolare per dire «di» (possesso e quantità), «senza», «per», «da», «fino a», «vicino a», «dopo».",
   words: [
@@ -797,7 +797,7 @@ UNITS.push(
     {uk:"Я з Іта`лії, з Міла`на.", it:"Sono dell'Italia, di Milano."},
     {uk:"Це подару`нок для ма`ми.", it:"È un regalo per la mamma."},
     {uk:"Пі`сля робо`ти я іду` додо`му.", it:"Dopo il lavoro vado a casa."},
-    {uk:"У мене` бага`то робо`ти.", it:"Ho tanto lavoro."},
+    {uk:"У ме`не бага`то робо`ти.", it:"Ho tanto lavoro."},
     {uk:"Це маши`на бра`та.", it:"È la macchina del fratello."},
     {uk:"Апте`ка бі`ля вокза`лу.", it:"La farmacia è vicino alla stazione."},
     {uk:"Тро`хи молока`, будь ла`ска.", it:"Un po' di latte, per favore."}
@@ -819,7 +819,7 @@ UNITS.push(
   grammar: [
     {
       title: "Il genitivo: il caso del «di»",
-      html: "<p>Il genitivo (родо`вий відмі`нок) è il caso più usato dopo il nominativo. Corrisponde quasi sempre all'italiano <b>«di»</b>:</p><ul><li><b>appartenenza</b>: маши`на бра`та = la macchina <i>del</i> fratello</li><li><b>quantità</b>: ча`шка ча`ю = una tazza <i>di</i> tè, бага`то робо`ти = tanto lavoro</li><li><b>assenza</b>: нема`є ча`су (unità 15), без цу`кру</li><li>dopo molte <b>preposizioni</b>: без, для, з, до, бі`ля, пі`сля…</li></ul><p>Risponde alle domande <b>кого`?</b> (di chi?) e <b>чого`?</b> (di che cosa?).</p>"
+      html: "<p>Il genitivo (родови`й відмі`нок) è il caso più usato dopo il nominativo. Corrisponde quasi sempre all'italiano <b>«di»</b>:</p><ul><li><b>appartenenza</b>: маши`на бра`та = la macchina <i>del</i> fratello</li><li><b>quantità</b>: ча`шка ча`ю = una tazza <i>di</i> tè, бага`то робо`ти = tanto lavoro</li><li><b>assenza</b>: нема`є ча`су (unità 15), без цу`кру</li><li>dopo molte <b>preposizioni</b>: без, для, з, до, бі`ля, пі`сля…</li></ul><p>Risponde alle domande <b>кого`?</b> (di chi?) e <b>чого`?</b> (di che cosa?).</p>"
     },
     {
       title: "Le desinenze del genitivo singolare",

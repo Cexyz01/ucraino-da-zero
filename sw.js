@@ -1,12 +1,34 @@
 /* Service worker: salva tutta l'app sul dispositivo, così funziona in modalità aereo.
    Cambia VERSION a ogni aggiornamento dei file. */
-const VERSION = 'ucraino-0915c50070';
+const VERSION = 'ucraino-a734d0bef1';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './css/style.css',
-  './js/alphabet.js', './js/units-1.js', './js/units-2.js', './js/units-3.js', './js/reference.js',
-  './js/stories-1.js', './js/stories-2.js', './js/examples.js', './js/vocab-plus.js',
-  './js/pencil.js', './js/extra.js', './js/app.js',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'
+  './js/alphabet.js',
+  './js/units-1.js',
+  './js/units-2.js',
+  './js/units-3.js',
+  './content/units-25-28.js',
+  './content/units-29-32.js',
+  './content/units-33-36.js',
+  './content/units-37-40.js',
+  './js/reference.js',
+  './content/phrasebook.js',
+  './content/frequent.js',
+  './content/verbs.js',
+  './content/russian.js',
+  './js/stories-1.js',
+  './js/stories-2.js',
+  './js/examples.js',
+  './js/vocab-plus.js',
+  './js/pencil.js',
+  './js/extra.js',
+  './js/path.js',
+  './js/consult.js',
+  './js/app.js',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon.png'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting()));

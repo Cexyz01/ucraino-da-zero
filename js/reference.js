@@ -9,7 +9,7 @@ window.REF.push({
     "<p>L'ucraino si legge quasi come si scrive: una lettera, un suono. Le vere difficoltà per un italiano sono tre: l'<b>accento</b>, la coppia <b>И / І</b> e le <b>consonanti molli</b>. La buona notizia: le doppie consonanti, che a molti stranieri costano fatica, per te sono naturali.</p>" +
 
     "<h3>L'accento è libero e mobile</h3>" +
-    "<p><b>Libero</b>: può cadere su qualsiasi sillaba (ма`ма, вода`, пра`цюю). <b>Mobile</b>: può spostarsi tra le forme della stessa parola: рука` (mano) → ру`ку (accusativo) → ру`ки (mani). Non esiste una regola sicura: impara ogni parola insieme al suo accento. Nell'app è segnato con l'accento acuto; nei testi ucraini normali non è scritto.</p>" +
+    "<p><b>Libero</b>: può cadere su qualsiasi sillaba (ма`ма, вода`, працю`ю). <b>Mobile</b>: può spostarsi tra le forme della stessa parola: рука` (mano) → ру`ку (accusativo) → ру`ки (mani). Non esiste una regola sicura: impara ogni parola insieme al suo accento. Nell'app è segnato con l'accento acuto; nei testi ucraini normali non è scritto.</p>" +
     "<p>L'accento può cambiare il significato:</p>" +
     "<div class='tw'><table><thead><tr><th>Parola</th><th>Significato</th><th>Parola</th><th>Significato</th></tr></thead><tbody>" +
     "<tr><td>за`мок</td><td>castello</td><td>замо`к</td><td>serratura</td></tr>" +
@@ -98,7 +98,7 @@ window.REF.push({
     "<p>In italiano il ruolo di una parola si capisce da preposizioni e ordine (<i>di</i> Marco, <i>a</i> Marco, <i>con</i> Marco). In ucraino cambia la <b>desinenza</b>: questo si chiama caso (відмі`нок). I casi sono sette. Le desinenze sono regolari per gruppi: impara una parola modello per gruppo e una costruzione tipica per caso.</p>" +
     "<div class='tw'><table><thead><tr><th>Caso</th><th>Domanda</th><th>A cosa serve</th><th>Esempio</th></tr></thead><tbody>" +
     "<tr><td><b>Називни`й</b><br>nominativo</td><td>хто? що?</td><td>soggetto; forma del dizionario</td><td>Це ма`ма. — Questa è la mamma.</td></tr>" +
-    "<tr><td><b>Родови`й</b><br>genitivo</td><td>кого`? чого`?</td><td>«di», possesso, assenza (нема`є), quantità; dopo без, до, від, з (da), для, бі`ля, пі`сля</td><td>ча`шка ка`ви — una tazza di caffè; У мене` нема`є ча`су. — Non ho tempo.</td></tr>" +
+    "<tr><td><b>Родови`й</b><br>genitivo</td><td>кого`? чого`?</td><td>«di», possesso, assenza (нема`є), quantità; dopo без, до, від, з (da), для, бі`ля, пі`сля</td><td>ча`шка ка`ви — una tazza di caffè; У ме`не нема`є ча`су. — Non ho tempo.</td></tr>" +
     "<tr><td><b>Дава`льний</b><br>dativo</td><td>кому`? чому`?</td><td>«a» qualcuno; con подо`батися, тре`ба, допомага`ти</td><td>Я даю` кни`жку ма`мі. — Do il libro alla mamma.</td></tr>" +
     "<tr><td><b>Знахі`дний</b><br>accusativo</td><td>кого`? що?</td><td>complemento oggetto; moto a luogo con в/на; giorni della settimana</td><td>Я ба`чу ма`му. — Vedo la mamma. Я ї`ду в Ки`їв. — Vado a Kyiv.</td></tr>" +
     "<tr><td><b>Ору`дний</b><br>strumentale</td><td>ким? чим?</td><td>«con» (з), mezzo, strumento; бу`ти / ста`ти ким</td><td>Я пишу` ру`чкою. — Scrivo con la penna. Я йду з дру`гом. — Vado con un amico.</td></tr>" +
@@ -178,7 +178,7 @@ window.REF.push({
     "<tr><td>I</td><td>мно`ю</td><td>тобо`ю</td><td>ним</td><td>не`ю</td><td>на`ми</td><td>ва`ми</td><td>ни`ми</td></tr>" +
     "<tr><td>L</td><td>(на) мені`</td><td>(на) тобі`</td><td>(на) ньо`му / ні`м</td><td>(на) ній</td><td>(на) нас</td><td>(на) вас</td><td>(на) них</td></tr>" +
     "</tbody></table></div>" +
-    "<p>Esempi: У мене` є брат. (Ho un fratello.) Я ду`маю про не`ї. (Penso a lei.) Іди` з на`ми! (Vieni con noi!) Мені` подо`бається Ки`їв. (Mi piace Kyiv.)</p>" +
+    "<p>Esempi: У ме`не є брат. (Ho un fratello.) Я ду`маю про не`ї. (Penso a lei.) Іди` з на`ми! (Vieni con noi!) Мені` подо`бається Ки`їв. (Mi piace Kyiv.)</p>" +
     "<div class='tip'><b>Ви</b> si usa per il «Lei» di cortesia e per il «voi». Nei messaggi formali si scrive spesso con la maiuscola: Дя`кую Вам!</div>" +
 
     "<h3>Riflessivo себе`</h3>" +
@@ -267,7 +267,7 @@ window.REF.push({
     "<p>«Di/che» nel confronto: <b>ніж</b> + nominativo oppure <b>за</b> + accusativo. Мій брат ста`рший за мене`. = Мій брат ста`рший, ніж я. (Mio fratello è più grande di me.)</p>" +
 
     "<h3>Avverbi dagli aggettivi</h3>" +
-    "<p>Si forma con <b>-о</b> (quasi sempre) o <b>-е</b>: га`рний → га`рно (bene, bello), ціка`вий → ціка`во, пові`льний → пові`льно (lentamente), пога`ний → пога`но (male), до`брий → до`бре (bene), гаря`чий → гаря`че (caldo, bollente). Occhio all'accento che può spostarsi: холо`дний → хо`лодно (fa freddo), тепли`й → те`пло (fa caldo). Comparativi degli avverbi: кра`ще, гі`рше, бі`льше, ме`нше.</p>" +
+    "<p>Si forma con <b>-о</b> (quasi sempre) o <b>-е</b>: га`рний → га`рно (bene, bello), ціка`вий → ціка`во, пові`льний → пові`льно (lentamente), пога`ний → пога`но (male), до`брий → до`бре (bene), гаря`чий → гаря`че (caldo, bollente). Occhio all'accento che può spostarsi: холо`дний → хо`лодно (fa freddo), те`плий → те`пло (fa caldo). Comparativi degli avverbi: кра`ще, гі`рше, бі`льше, ме`нше.</p>" +
     "<div class='warn'><b>Errore tipico</b>: mettere l'aggettivo dopo il nome all'italiana (✗ ка`ва смачна` come attributo). In ucraino «un caffè buono» è смачна` ка`ва; ка`ва смачна` significa «il caffè è buono» (frase completa).</div>"
 });
 
@@ -288,7 +288,7 @@ window.REF.push({
     "<tr><td>ви</td><td>чита`єте</td><td>пи`шете</td><td>купу`єте</td><td>гово`рите</td><td>ба`чите</td></tr>" +
     "<tr><td>вони`</td><td>чита`ють</td><td>пи`шуть</td><td>купу`ють</td><td>гово`рять</td><td>ба`чать</td></tr>" +
     "</tbody></table></div>" +
-    "<p>I verbi in <b>-ува`ти / -юва`ти</b> perdono -ва- al presente: купува`ти → купу`ю, працюва`ти → пра`цюю, малюва`ти → малю`ю.</p>" +
+    "<p>I verbi in <b>-ува`ти / -юва`ти</b> perdono -ва- al presente: купува`ти → купу`ю, працюва`ти → працю`ю, малюва`ти → малю`ю.</p>" +
 
     "<h3>Alternanze nella II coniugazione</h3>" +
     "<p>Solo alla <b>1ª persona singolare</b> la consonante finale della radice cambia; con le labiali (б, п, в, м, ф) compare una л anche alla 3ª plurale:</p>" +
@@ -604,8 +604,8 @@ window.REF.push({
     "<tr><td>позавчо`ра</td><td>l'altro ieri</td><td>уже` / вже</td><td>già</td></tr>" +
     "<tr><td>післяза`втра</td><td>dopodomani</td><td>ще</td><td>ancora</td></tr>" +
     "<tr><td>мину`лого ти`жня</td><td>la settimana scorsa</td><td>незаба`ром</td><td>presto, a breve</td></tr>" +
-    "<tr><td>насту`пного ти`жня</td><td>la settimana prossima</td><td>на`решті</td><td>finalmente</td></tr>" +
-    "<tr><td>цьо`го ро`ку</td><td>quest'anno</td><td>торі`к</td><td>l'anno scorso</td></tr>" +
+    "<tr><td>насту`пного ти`жня</td><td>la settimana prossima</td><td>наре`шті</td><td>finalmente</td></tr>" +
+    "<tr><td>цього` ро`ку</td><td>quest'anno</td><td>торі`к</td><td>l'anno scorso</td></tr>" +
     "<tr><td>три дні тому`</td><td>tre giorni fa</td><td>че`рез три дні</td><td>fra tre giorni</td></tr>" +
     "<tr><td>щодня`</td><td>ogni giorno</td><td>щоти`жня</td><td>ogni settimana</td></tr>" +
     "<tr><td>щомі`сяця</td><td>ogni mese</td><td>щоро`ку</td><td>ogni anno</td></tr>" +
@@ -639,7 +639,7 @@ window.REF.push({
     "<tr><td>лист</td><td>lista</td><td>lettera; foglia</td><td>lista = спи`сок</td></tr>" +
     "<tr><td>ма`ти</td><td>—</td><td>madre; e anche «avere»</td><td>—</td></tr>" +
     "</tbody></table></div>" +
-    "<div class='tip'><b>Amici veri</b> (e storie curiose): помідо`р (pomodoro, dall'italiano «pomo d'oro»), па`льто (cappotto, dall'italiano «paltò»), дива`н (divano), ваго`н (vagone), макаро`ни (pasta in generale), вокза`л (stazione: secondo la tradizione il nome viene dalla stazione londinese di Vauxhall).</div>" +
+    "<div class='tip'><b>Amici veri</b> (e storie curiose): помідо`р (pomodoro, dall'italiano «pomo d'oro»), пальто` (cappotto, dall'italiano «paltò»), дива`н (divano), ваго`н (vagone), макаро`ни (pasta in generale), вокза`л (stazione: secondo la tradizione il nome viene dalla stazione londinese di Vauxhall).</div>" +
 
     "<h3>Ucraino e russo: due lingue diverse</h3>" +
     "<p>Ucraino, russo e bielorusso sono lingue slave orientali, ma l'ucraino ha un lessico, una fonetica e una grammatica propri, e su molti punti è più vicino al polacco o allo slovacco. In Ucraina potresti sentire anche parole russe o miste (il cosiddetto су`ржик): è utile riconoscerle, ma impara la forma ucraina standard. Alcune differenze frequenti:</p>" +
@@ -724,7 +724,7 @@ window.PHRASEBOOK = [
     { uk: "Я з Іта`лії.", it: "Vengo dall'Italia." },
     { uk: "Я італі`єць. / Я італі`йка.", it: "Sono italiano. / Sono italiana." },
     { uk: "Я живу` в Міла`ні.", it: "Vivo a Milano." },
-    { uk: "Ким ви пра`цюєте?", it: "Che lavoro fa?" },
+    { uk: "Ким ви працю`єте?", it: "Che lavoro fa?" },
     { uk: "Скі`льки вам ро`ків?", it: "Quanti anni ha?" }
   ]},
   { cat: "Capire e farsi capire", items: [
@@ -758,8 +758,8 @@ window.PHRASEBOOK = [
   { cat: "Fare acquisti", items: [
     { uk: "Скі`льки це ко`штує?", it: "Quanto costa?" },
     { uk: "Це до`рого.", it: "È caro." },
-    { uk: "Це деше`во.", it: "È economico." },
-    { uk: "Я ті`льки диви`люся.", it: "Sto solo guardando." },
+    { uk: "Це де`шево.", it: "È economico." },
+    { uk: "Я ті`льки дивлю`ся.", it: "Sto solo guardando." },
     { uk: "Да`йте, будь ла`ска, ось це.", it: "Mi dia questo, per favore." },
     { uk: "Мо`жна приміря`ти?", it: "Posso provarlo?" },
     { uk: "Ма`єте бі`льший ро`змір?", it: "Ha una taglia più grande?" },
@@ -775,8 +775,8 @@ window.PHRASEBOOK = [
     { uk: "Це дале`ко?", it: "È lontano?" },
     { uk: "Це бли`зько.", it: "È vicino." },
     { uk: "Іді`ть пря`мо.", it: "Vada dritto." },
-    { uk: "Поверні`ть ліво`руч.", it: "Giri a sinistra." },
-    { uk: "Поверні`ть право`руч.", it: "Giri a destra." },
+    { uk: "Поверні`ть лі`воруч.", it: "Giri a sinistra." },
+    { uk: "Поверні`ть пра`воруч.", it: "Giri a destra." },
     { uk: "Оди`н квито`к до Льво`ва, будь ла`ска.", it: "Un biglietto per Leopoli, per favore." },
     { uk: "Коли` відхо`дить по`тяг?", it: "Quando parte il treno?" },
     { uk: "Ви вихо`дите на насту`пній?", it: "Scende alla prossima? (sui mezzi affollati)" },
@@ -784,14 +784,14 @@ window.PHRASEBOOK = [
     { uk: "Мені` до аеропо`рту, будь ла`ска.", it: "All'aeroporto, per favore. (in taxi)" }
   ]},
   { cat: "Hotel", items: [
-    { uk: "У мене` заброньо`ваний но`мер.", it: "Ho una camera prenotata." },
+    { uk: "У ме`не заброньо`ваний но`мер.", it: "Ho una camera prenotata." },
     { uk: "Ма`єте ві`льний но`мер?", it: "Avete una camera libera?" },
     { uk: "Но`мер на дві осо`би.", it: "Una camera per due persone." },
     { uk: "На три но`чі.", it: "Per tre notti." },
-    { uk: "Сні`данок вхо`дить у ва`ртість?", it: "La colazione è inclusa?" },
-    { uk: "О котрі`й сні`данок?", it: "A che ora è la colazione?" },
+    { uk: "Сніда`нок вхо`дить у ва`ртість?", it: "La colazione è inclusa?" },
+    { uk: "О котрі`й сніда`нок?", it: "A che ora è la colazione?" },
     { uk: "Яки`й паро`ль від Wi-Fi?", it: "Qual è la password del Wi-Fi?" },
-    { uk: "У но`мері не пра`цює душ.", it: "In camera non funziona la doccia." },
+    { uk: "У но`мері не працю`є душ.", it: "In camera non funziona la doccia." },
     { uk: "Мо`жна залиши`ти бага`ж?", it: "Posso lasciare il bagaglio?" },
     { uk: "Ключ від но`мера, будь ла`ска.", it: "La chiave della camera, per favore." }
   ]},
@@ -814,10 +814,10 @@ window.PHRASEBOOK = [
     { uk: "Ви`кличте полі`цію!", it: "Chiami la polizia!" },
     { uk: "Обере`жно!", it: "Attenzione!" },
     { uk: "Мені` пога`но.", it: "Mi sento male." },
-    { uk: "У мене` боли`ть голова`.", it: "Ho mal di testa." },
+    { uk: "У ме`не боли`ть голова`.", it: "Ho mal di testa." },
     { uk: "Мені` потрі`бен лі`кар.", it: "Ho bisogno di un medico." },
     { uk: "Де найбли`жча апте`ка?", it: "Dov'è la farmacia più vicina?" },
-    { uk: "У мене` алергі`я.", it: "Sono allergico / allergica." },
+    { uk: "У ме`не алергі`я.", it: "Sono allergico / allergica." },
     { uk: "Я загуби`в / загуби`ла па`спорт.", it: "Ho perso il passaporto. (uomo / donna)" },
     { uk: "Шви`дка допомо`га — сто три.", it: "Ambulanza: 103. (Polizia 102, vigili del fuoco 101, numero unico 112.)" }
   ]},
@@ -832,7 +832,7 @@ window.PHRASEBOOK = [
     { uk: "Мені` су`мно.", it: "Sono triste." },
     { uk: "Я вто`мився. / Я вто`милася.", it: "Sono stanco. / Sono stanca." },
     { uk: "Не хвилю`йся!", it: "Non preoccuparti!" },
-    { uk: "Нічо`го стра`шного.", it: "Non fa niente." },
+    { uk: "Нічо`го страшно`го.", it: "Non fa niente." },
     { uk: "Ура`!", it: "Evviva!" }
   ]},
   { cat: "Social e messaggi", items: [
@@ -844,7 +844,7 @@ window.PHRASEBOOK = [
     { uk: "Обійма`ю!", it: "Un abbraccio!" },
     { uk: "Цілу`ю!", it: "Baci!" },
     { uk: "З днем наро`дження!", it: "Buon compleanno!" },
-    { uk: "Ві`таю!", it: "Congratulazioni! / Salve!" },
+    { uk: "Віта`ю!", it: "Congratulazioni! / Salve!" },
     { uk: "З Нови`м ро`ком!", it: "Buon anno!" },
     { uk: "Весе`лих свят!", it: "Buone feste!" },
     { uk: "Соло`дких снів!", it: "Sogni d'oro!" }
