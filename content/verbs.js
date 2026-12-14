@@ -428,7 +428,7 @@ window.VERBS = [
    ex:{uk:"Ми зали`шимося тут на ти`ждень.", it:"Resteremo qui una settimana."},
    note:"Nel perfettivo l'accento sta sulla radice (зали`шуся, зали`шишся); i dizionari ammettono anche l'accento sulla desinenza (залишу`ся). Sinonimo: лиша`тися / лиши`тися. Зали`штеся з на`ми! = Restate con noi!"},
 
-  {ipf:"залиша`ти", pf:"зали`шити", it:"lasciare (qualcosa, qualcuno)", gov:"+ acc. (що? кого`?)", cls:"I / II",
+  {ipf:"залиша`ти", pf:"залиши`ти", it:"lasciare (qualcosa, qualcuno)", gov:"+ acc. (що? кого`?)", cls:"I / II",
    pres:["залиша`ю","залиша`єш","залиша`є","залиша`ємо","залиша`єте","залиша`ють"],
    fut:["зали`шу","зали`шиш","зали`шить","зали`шимо","зали`шите","зали`шать"],
    past:["залиша`в","залиша`ла","залиша`ло","залиша`ли"],

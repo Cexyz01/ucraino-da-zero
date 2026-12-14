@@ -16,7 +16,7 @@ UNITS_NEW.push(
     {uk:"по`дорож", it:"viaggio (f.)", ex:{uk:"Ця по`дорож була` до`вгою, але` ціка`вою.", it:"Questo viaggio è stato lungo, ma interessante."}},
     {uk:"мандрува`ти", it:"viaggiare, girare il mondo (imperf.)", ex:{uk:"Вона` лю`бить мандрува`ти сама`.", it:"Le piace viaggiare da sola."}},
     {uk:"побува`ти", it:"visitare, stare (in un luogo) (perf.)", ex:{uk:"Я хоті`в би побува`ти у Льво`ві.", it:"Mi piacerebbe visitare Leopoli."}},
-    {uk:"мо`жливість", it:"possibilità, occasione (f.)", ex:{uk:"Це чудо`ва мо`жливість практикува`ти мо`ву.", it:"È un'ottima occasione per fare pratica con la lingua."}},
+    {uk:"можли`вість", it:"possibilità, occasione (f.)", ex:{uk:"Це чудо`ва можли`вість практикува`ти мо`ву.", it:"È un'ottima occasione per fare pratica con la lingua."}},
     {uk:"пора`да", it:"consiglio (f.)", ex:{uk:"Дя`кую за пора`ду, ти ду`же допомогла`.", it:"Grazie del consiglio, mi hai aiutato molto. (a una donna)"}},
     {uk:"шко`да", it:"peccato; шко`да, що… = peccato che…", ex:{uk:"Шко`да, що ти не мо`жеш пої`хати з на`ми.", it:"Peccato che tu non possa venire con noi."}},
     {uk:"ви`падок", it:"caso (m.); у тако`му ви`падку = in tal caso", ex:{uk:"У тако`му ви`падку я зателефону`ю за`втра.", it:"In tal caso telefonerò domani."}},

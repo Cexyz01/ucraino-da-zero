@@ -311,7 +311,7 @@ UNITS_NEW.push(
       {who:"Веду`чий", uk:"А що ду`маєте ви, на`ші слухачі`? Пиші`ть нам!", it:"E voi, cari ascoltatori, che cosa ne pensate? Scriveteci!"}
     ],
     gloss: [
-      {uk:"мо`жливість", it:"opportunità, possibilità"},
+      {uk:"можли`вість", it:"opportunità, possibilità"},
       {uk:"програмі`стка", it:"programmatrice"},
       {uk:"фе`рмер", it:"agricoltore"},
       {uk:"уявля`ти", it:"immaginare (imperf.)"},
