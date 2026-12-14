@@ -365,3 +365,21 @@ details.verb[open]{background:var(--card)}
 
 /* selettore del tema nella testata */
 .top-in .thm{margin-left:auto;background:transparent;color:var(--hdrInk);border:1px solid color-mix(in srgb,var(--hdrInk) 40%,transparent);border-radius:99px;padding:4px 12px;font-size:14px;cursor:pointer;min-height:34px}
+
+/* ascolto */
+.lctl{position:sticky;top:var(--hdrH,0);z-index:5;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 14px;margin:14px 0 6px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.lseg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 12px;font-size:15px;cursor:pointer;min-height:36px}
+.chip.on{background:var(--blue);border-color:var(--blue);color:var(--onacc)}
+.lph{margin-top:26px}
+.lq{margin:14px 0 18px}
+.lqq{margin:0 0 8px;font-size:18px}
+.lqo{display:grid;gap:8px}
+.ltx .line .it{display:none}
+.ltx .line.showit .it,.ltx.allit .line .it{display:block}
+.ltx .line{cursor:pointer}
+.ltx .line.now{border-color:var(--yel);box-shadow:0 0 0 3px color-mix(in srgb,var(--yel) 40%,transparent)}
+.lru{font-size:12px;border:1px solid var(--mut);border-radius:6px;padding:0 5px;color:var(--mut);font-weight:600}
+.say.ru{font-style:italic;text-decoration:underline dotted color-mix(in srgb,var(--mut) 70%,transparent);text-underline-offset:3px}
+.lnotes{margin-top:16px}
+.blind .lines{display:none}

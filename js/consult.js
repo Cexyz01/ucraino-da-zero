@@ -90,12 +90,16 @@ function vFrequenti() {
 }
 
 /* ---------- ucraino e russo ---------- */
-function vRusso(id) {
-  const L = RU();
-  if (!L.length) { A.app.innerHTML = '<h1>Ucraino e russo</h1><p class="muted">Questa sezione non è stata caricata.</p>'; return; }
-  const s = L.find(x => x.id === id) || L[0];
-  A.app.innerHTML = `<h1>Ucraino e russo</h1><p class="lead">Le differenze principali tra le due lingue, per chi vuole capirle. Il russo è in corsivo e non viene letto dalla voce ucraina.</p><nav class="gidx">${L.map(x => `<a href="#russo-${A.esc(x.id)}" class="${x === s ? 'on' : ''}">${A.esc(x.title)}</a>`).join('')}</nav><article class="rich" style="max-width:none"><h2>${A.esc(s.title)}</h2>${A.rich(A.st(s.html), true)}</article>`;
+// pagine a sezioni (Ucraino e russo, Kyiv): il russo è in <i lang='ru'> e si ascolta con la voce russa
+function vDoc(L, base, h1, lead, id) {
+  if (!L.length) { A.app.innerHTML = `<h1>${h1}</h1><p class="muted">Questa sezione non è stata caricata.</p>`; return; }
+  const s = L.find(x => x.id === id) || L[0], i = L.indexOf(s);
+  const ru = A.TTS.ok && (A.TTS.ru || []).length;
+  A.app.innerHTML = `<h1>${h1}</h1><p class="lead">${lead}</p>${ru ? '' : `<p class="small muted">Per ascoltare le frasi russe scarica anche una voce russa: Impostazioni › Accessibilità › Contenuti letti › Voci › Russo (Milena o Yuri).</p>`}<nav class="gidx">${L.map(x => `<a href="#${base}-${A.esc(x.id)}" class="${x === s ? 'on' : ''}">${A.esc(x.title)}</a>`).join('')}</nav><article class="rich" style="max-width:none"><h2>${A.esc(s.title)}</h2>${A.rich(A.st(s.html), true)}</article>
+  <div class="row" style="margin-top:22px">${i > 0 ? `<a class="btn ghost sm" href="#${base}-${A.esc(L[i - 1].id)}">← ${A.esc(L[i - 1].title)}</a>` : ''}<span class="sp"></span>${L[i + 1] ? `<a class="btn ghost sm" href="#${base}-${A.esc(L[i + 1].id)}">${A.esc(L[i + 1].title)} →</a>` : ''}</div>`;
 }
+const vRusso = id => vDoc(RU(), 'russo', 'Ucraino e russo', 'Le differenze principali tra le due lingue, per chi vuole capirle. Le parole russe sono in corsivo: toccale per sentirle con la voce russa.', id);
+const vKyiv = id => vDoc(window.KYIV || [], 'kyiv', 'Kyiv: la lingua vera', 'Come si parla davvero a Kyiv: ucraino colloquiale, russo, suržyk, slang, e le frasi che ti diranno in giro. Serve a capire; per parlare usa l\'ucraino standard del corso. Le parole russe sono in corsivo: toccale per sentirle con la voce russa.', id);
 
 /* ---------- metodo ---------- */
 function vMetodo() {
@@ -122,6 +126,8 @@ function vMetodo() {
   <p>Gli adulti che imparano caratteri nuovi scrivendoli a mano li riconoscono meglio di chi li digita (Longcamp e colleghi, 2008; Wiley e Rapp, 2021). Per questo l'alfabeto si impara ricalcando e scrivendo a memoria con la Pencil, e ogni unità ha un dettato a mano.</p>
   <h3>10. Alternare le attività</h3>
   <p>Mescolare tipi di esercizio diversi (interleaving) aiuta a distinguere e a ricordare. Il percorso alterna presentazione, richiamo, grammatica, ascolto, lettura, scrittura e ripasso.</p>
+  <h3>11. Allenare l'orecchio a parte</h3>
+  <p>Capire una conversazione al bar non è come leggere: le parole si fondono, le frasi restano a metà, c'è rumore. Riconoscere le parole nel flusso è un'abilità che si allena da sola, ascoltando molto e prima di leggere. Per questo le conversazioni della sezione Ascolto si fanno in quest'ordine: senza testo con domande sul senso, poi sui dettagli, poi con il testo, infine di nuovo senza testo e più veloci, con il rumore di un bar. Velocità e rumore crescono con il livello. Le voci sono sintetiche: appena puoi, affianca registrazioni di persone vere.</p>
 
   <h2>Come usare le tue ore</h2>
   <ul>
@@ -159,6 +165,8 @@ function route(h) {
   else if (h === 'frequenti') vFrequenti();
   else if (h === 'russo') vRusso();
   else if ((m = h.match(/^russo-([\w-]+)$/))) vRusso(m[1]);
+  else if (h === 'kyiv') vKyiv();
+  else if ((m = h.match(/^kyiv-([\w-]+)$/))) vKyiv(m[1]);
   else if (h === 'metodo') vMetodo();
   else return false;
   return true;

@@ -59,12 +59,18 @@ function tr(s) {
 }
 const CYR = 'А-ЩЬЮЯЄІЇҐа-щьюяєіїґ';
 const reCyr = new RegExp('[' + CYR + '][' + CYR + "'’ʼ`\\u0301-]*(?:[ \\u00a0]+[" + CYR + '][' + CYR + "'’ʼ`\\u0301-]*)*", 'g');
-const say = (uk, cls = '') => `<span class="say ${cls}" data-say="${esc(plain(uk))}">${escT(st(uk))}</span>`;
+const say = (uk, cls = '', lang = '') => `<span class="say ${cls}"${lang ? ` data-lang="${lang}"` : ''} data-say="${esc(plain(uk))}">${escT(st(uk))}</span>`;
 function rich(html, skipI) { // testo HTML dei nostri file dati: rende cliccabile ogni frase in cirillico
-  let inI = 0; // nel compendio <i>…</i> contiene parole russe: non vanno lette con la voce ucraina
+  // <i lang='ru'>: russo, letto con la voce russa; <i lang='sz'>: suržyk, voce ucraina; altri <i> nel compendio: non si leggono
+  const stack = [];
   return String(html ?? '').replace(/(<[^>]*>)|([^<]+)/g, (m, tag, text) => {
-    if (tag) { if (skipI && /^<i[\s>]/i.test(tag)) inI++; else if (skipI && /^<\/i>/i.test(tag)) inI = Math.max(0, inI - 1); return tag; }
-    return inI ? text : text.replace(reCyr, w => say(w));
+    if (tag) {
+      if (/^<i[\s>]/i.test(tag)) stack.push(/lang=['"]?ru/i.test(tag) ? 'ru' : /lang=['"]?sz/i.test(tag) ? 'uk' : skipI ? 'skip' : 'uk');
+      else if (/^<\/i>/i.test(tag)) stack.pop();
+      return tag;
+    }
+    const mode = stack.length ? stack[stack.length - 1] : 'uk';
+    return mode === 'skip' ? text : text.replace(reCyr, w => say(w, mode === 'ru' ? 'ru' : '', mode === 'ru' ? 'ru' : ''));
   });
 }
 const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
@@ -94,14 +100,25 @@ const TTS = {
     if (!this.ok) return;
     const all = speechSynthesis.getVoices() || [];
     this.vs = all.filter(v => /^uk/i.test(v.lang));
+    this.ru = all.filter(v => /^ru/i.test(v.lang));
     this.v = this.vs.find(v => v.voiceURI === S.settings.voice) || this.vs.find(v => /natural|online|neural/i.test(v.name)) || this.vs[0] || null;
   },
-  say(t, el, onend, fromSeq) {
+  // voce per lingua e sesso: le voci non dichiarano il sesso, si riconosce dal nome (Yuri, Milena, Lesya…)
+  voice(lang, sex) {
+    const list = lang === 'ru' ? (this.ru || []) : this.vs;
+    if (!list.length) return lang === 'ru' ? null : this.v;
+    const male = /yuri|юрий|dmitr|pavel|maxim|ostap|oleh|male|чолов/i, fem = /milena|katya|lesya|polina|svetlana|daria|irina|female|жін/i;
+    if (lang !== 'ru' && !sex) return this.v || list[0];
+    return list.find(v => sex === 'm' ? male.test(v.name) : fem.test(v.name)) || (lang === 'ru' ? list[0] : this.v || list[0]);
+  },
+  // o: {lang:'uk'|'ru', sex:'m'|'f', rate, pitch}
+  say(t, el, onend, fromSeq, o = {}) {
     if (!this.ok) { toast('Questo browser non supporta l\'audio.'); return; }
     if (!fromSeq) this.seqId++;
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(plain(t));
-    u.lang = 'uk-UA'; if (this.v) u.voice = this.v; u.rate = S.settings.rate;
+    const ru = o.lang === 'ru', v = this.voice(ru ? 'ru' : 'uk', o.sex);
+    u.lang = ru ? 'ru-RU' : 'uk-UA'; if (v) u.voice = v; u.rate = o.rate || S.settings.rate; if (o.pitch) u.pitch = o.pitch;
     $$('.playing').forEach(x => x.classList.remove('playing'));
     if (el) el.classList.add('playing');
     u.onend = u.onerror = () => { if (el) el.classList.remove('playing'); if (onend) onend(); };
@@ -395,7 +412,7 @@ function header() {
   const r = $('#nav a[href="#ripasso"]'); if (r) r.innerHTML = 'Ripasso' + (n ? `<span class="badge">${n}</span>` : '');
 }
 function setNav() {
-  const h = (location.hash.slice(1) || 'studio').replace(/^(oggi|passo-.*)$/, 'studio').replace(/^unit-.*/, 'corso').replace(/^alfabeto-.*/, 'alfabeto').replace(/^gram-.*/, 'grammatica').replace(/^lettura-.*/, 'letture').replace(/^pacco-.*/, 'parole').replace(/^russo-.*/, 'russo');
+  const h = (location.hash.slice(1) || 'studio').replace(/^(oggi|passo-.*)$/, 'studio').replace(/^unit-.*/, 'corso').replace(/^alfabeto-.*/, 'alfabeto').replace(/^gram-.*/, 'grammatica').replace(/^lettura-.*/, 'letture').replace(/^pacco-.*/, 'parole').replace(/^russo-.*/, 'russo').replace(/^ascolto-.*/, 'ascolto').replace(/^kyiv-.*/, 'kyiv');
   $$('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + h));
   const on = $('#nav a.on'); if (on) on.scrollIntoView({block: 'nearest', inline: 'nearest'});
 }
@@ -700,6 +717,7 @@ const API = {get S() { return S; }, save, addXP, header, toast, TTS, say, spk, t
   runner, vocabEx, drillEx, unitExercises, alphaQuiz, addCards, grade, nextIvl, fmtIvl, dueIds, srs, flash, AB, AL, UNITS, PB, REF, allWords, today, app, SPK, kbTools, attachKb, attachTranslit, readInput,
   setKey: f => { onKey = f; }, alphaDone, nextStep, US, exHtml};
 if (window.EXTRA) EXTRA.init(API);
+if (window.LISTEN) LISTEN.init(API);
 if (window.PATH) PATH.init(API);
 if (window.CONSULT) CONSULT.init(API);
 
@@ -713,6 +731,7 @@ function route() {
   else if ((m = h.match(/^gram-([\w-]+)$/))) vGram(m[1]);
   else if (window.PATH && PATH.route(h)) {}
   else if (window.EXTRA && EXTRA.route(h)) {}
+  else if (window.LISTEN && LISTEN.route(h)) {}
   else if (window.CONSULT && CONSULT.route(h)) {}
   else if ({alfabeto: 1, corso: 1, ripasso: 1, grammatica: 1, frasario: 1, progressi: 1}[h]) ({alfabeto: vAlfabeto, corso: vCorso, ripasso: vRipasso, grammatica: () => vGram(), frasario: vFrasario, progressi: vProgressi})[h]();
   else { location.replace('#studio'); return; }
@@ -720,7 +739,7 @@ function route() {
 }
 document.addEventListener('click', e => {
   const s = e.target.closest('[data-say]');
-  if (s) TTS.say(s.dataset.say, s.classList.contains('say') ? s : null);
+  if (s) TTS.say(s.dataset.say, s.classList.contains('say') ? s : null, null, false, {lang: s.dataset.lang});
   const r = e.target.closest('.reveal');
   if (r && !e.target.closest('.spk')) r.classList.toggle('open');
 });

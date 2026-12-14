@@ -220,7 +220,7 @@ UNITS_NEW.push(
     {uk:"проха`ння", it:"richiesta, favore (n.)", ex:{uk:"У ме`не до вас невели`ке проха`ння.", it:"Avrei un piccolo favore da chiederle."}},
     {uk:"чи", it:"se (nelle domande indirette); forse che (all'inizio di una domanda)", ex:{uk:"Я не зна`ю, чи він удо`ма.", it:"Non so se è a casa."}},
     {uk:"щоб", it:"che (dopo verbi di richiesta, + passato); per, affinché", ex:{uk:"Він хо`че, щоб ти зателефонува`в.", it:"Vuole che tu telefoni."}},
-    {uk:"ні`бито", it:"a quanto pare, presumibilmente (prende le distanze)", ex:{uk:"Кажу`ть, ні`бито музе`й за`втра зачи`нений.", it:"Dicono che domani il museo sia chiuso."}},
+    {uk:"ні`бито", it:"a quanto pare, presumibilmente (prende le distanze)", ex:{uk:"Ка`жуть, ні`бито музе`й за`втра зачи`нений.", it:"Dicono che domani il museo sia chiuso."}},
     {uk:"мовля`в", it:"come a dire, dice lui / lei (particella colloquiale)", ex:{uk:"Він махну`в руко`ю: мовля`в, нічо`го страшно`го.", it:"Ha fatto un gesto con la mano, come a dire: niente di grave."}}
   ],
   phrases: [
@@ -233,7 +233,7 @@ UNITS_NEW.push(
     {uk:"Мені` здає`ться, що це поми`лка.", it:"Mi sembra che sia un errore."},
     {uk:"Поясні`ть, будь ла`ска, ще раз.", it:"Me lo spieghi ancora una volta, per favore."},
     {uk:"Що ти ма`єш на ува`зі?", it:"Che cosa intendi?"},
-    {uk:"Кажу`ть, що за`втра бу`де сніг.", it:"Dicono che domani nevicherà."}
+    {uk:"Ка`жуть, що за`втра бу`де сніг.", it:"Dicono che domani nevicherà."}
   ],
   grammar: [
     {
@@ -269,7 +269,7 @@ UNITS_NEW.push(
     },
     {
       title: "I verbi del dire e del pensare",
-      html: "<p>Говори`ти significa «parlare» e «dire» in generale; каза`ти (imperf.) / сказа`ти (perf.) è «dire qualcosa a qualcuno». <b>Кажу`ть, що…</b> = si dice che, dicono che. Attenzione a пита`ти (fare una domanda) e проси`ти (chiedere un favore): in italiano sono entrambi «chiedere».</p><p>Per prendere le distanze da ciò che riferisci usa <b>ні`бито</b> (a quanto pare, ma non ci giurerei) o la particella colloquiale <b>мовля`в</b> (come a dire): Він сказа`в, ні`бито все гото`во = ha detto che, a suo dire, è tutto pronto.</p>",
+      html: "<p>Говори`ти significa «parlare» e «dire» in generale; каза`ти (imperf.) / сказа`ти (perf.) è «dire qualcosa a qualcuno». <b>Ка`жуть, що…</b> = si dice che, dicono che. Attenzione a пита`ти (fare una domanda) e проси`ти (chiedere un favore): in italiano sono entrambi «chiedere».</p><p>Per prendere le distanze da ciò che riferisci usa <b>ні`бито</b> (a quanto pare, ma non ci giurerei) o la particella colloquiale <b>мовля`в</b> (come a dire): Він сказа`в, ні`бито все гото`во = ha detto che, a suo dire, è tutto pronto.</p>",
       table: {head:["Verbo (imperf. / perf.)","Significato","Regge","Esempio"], rows:[
         ["каза`ти / сказа`ти","dire","кому`? що?","Скажи` мені` пра`вду."],
         ["розповіда`ти / розповісти`","raccontare","кому`? про що?","Він розпові`в нам про по`дорож."],
@@ -371,7 +371,7 @@ UNITS_NEW.push(
     {type:"translate", it:"Dille che ho chiamato.", answer:["Скажи` їй, що я дзвони`в.","Скажи` їй, що я дзвони`ла.","Переда`й їй, що я дзвони`в.","Переда`й їй, що я дзвони`ла."]},
     {type:"translate", it:"Mi sembra che sia un errore.", answer:["Мені` здає`ться, що це поми`лка.","Мені` здає`ться, це поми`лка."]}
   ],
-  culture: "<p>Il gioco che in Italia si chiama «telefono senza fili» in Ucraina è il <b>зіпсо`ваний телефо`н</b>, il «telefono guasto». A chi ha paura di chiedere informazioni gli ucraini ricordano un proverbio molto citato: <b>Язи`к до Ки`єва доведе`</b>, «la lingua ti porterà fino a Kyiv»: chi sa domandare arriva ovunque. E quando una notizia non è verificata si usano volentieri кажу`ть e ні`бито: è il modo naturale della lingua per dire «riferisco, ma non garantisco».</p>"
+  culture: "<p>Il gioco che in Italia si chiama «telefono senza fili» in Ucraina è il <b>зіпсо`ваний телефо`н</b>, il «telefono guasto». A chi ha paura di chiedere informazioni gli ucraini ricordano un proverbio molto citato: <b>Язи`к до Ки`єва доведе`</b>, «la lingua ti porterà fino a Kyiv»: chi sa domandare arriva ovunque. E quando una notizia non è verificata si usano volentieri ка`жуть e ні`бито: è il modo naturale della lingua per dire «riferisco, ma non garantisco».</p>"
 }
 ,
 

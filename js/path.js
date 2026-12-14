@@ -40,6 +40,7 @@ function build() {
     if (story) add({id: `${b}-s`, kind: 'story', story, u, sec, title: 'Lettura: ' + story.title});
     add({id: `${b}-h`, kind: 'hand', u, sec, title: 'Dettato a mano'});
     if (u.culture) add({id: `${b}-c`, kind: 'culture', u, sec, title: 'Cultura'});
+    if (window.LISTEN) LISTEN.all().filter(c => c.after === u.id).forEach(c => add({id: `${b}-l-${c.id}`, kind: 'listen', c, u, sec, title: 'Ascolto: ' + c.title}));
     (lexAt[i] || []).forEach(p => { const ch = chunk(p.words, 5); ch.forEach((w, k) => add({id: `L-${p.id}-${k}`, kind: 'learn', items: w, pack: p, sec: `Lessico · ${p.title}`, title: `${p.title} · gruppo ${k + 1} di ${ch.length}`, src: 'pk-' + p.id})); });
   });
   return S;
@@ -214,10 +215,11 @@ const R = {
 
   dialogue(s, box) {
     const d = s.u.dialogue;
-    box.innerHTML = `<div class="howto"><b>Come lavorarci.</b><ol><li>Ascolta il dialogo seguendo il testo.</li><li>Nascondi la traduzione e riascolta: capisci tutto?</li><li>Shadowing: l'app lascia una pausa dopo ogni battuta e tu la ripeti ad alta voce, imitando ritmo e intonazione.</li></ol></div>
-      <div class="row" style="margin:14px 0"><button class="btn y sm" id="pd">${A.SPK} Ascolta</button><button class="btn ghost sm" id="sh">Shadowing</button><button class="btn ghost sm" id="ht">Nascondi la traduzione</button></div>
-      <div class="lines" id="dl">${d.lines.map(l => `<div class="line"><div class="who">${A.escT(A.st(l.who || ''))}</div><div><div class="uk">${A.say(l.uk)}</div>${A.S.settings.translit ? `<div class="tr">${A.escT(A.tr(l.uk))}</div>` : ''}<div class="it">${A.escT(l.it)}</div></div>${A.spk(l.uk)}</div>`).join('')}</div>`;
-    const lines = A.$$('#dl .line', box);
+    box.innerHTML = `<div class="howto"><b>Come lavorarci.</b><ol><li>Prima ascoltalo <b>senza leggere</b>, anche due volte: quanto capisci?</li><li>Poi mostra il testo e riascolta seguendolo; nascondi la traduzione e verifica di capire tutto.</li><li>Shadowing: l'app lascia una pausa dopo ogni battuta e tu la ripeti ad alta voce, imitando ritmo e intonazione.</li></ol></div>
+      <div class="row" style="margin:14px 0"><button class="btn y sm" id="pd">${A.SPK} Ascolta</button><button class="btn ghost sm" id="sw">Mostra il testo</button><button class="btn ghost sm" id="sh">Shadowing</button><button class="btn ghost sm" id="ht">Nascondi la traduzione</button></div>
+      <div class="blind" id="dw"><div class="lines" id="dl">${d.lines.map(l => `<div class="line"><div class="who">${A.escT(A.st(l.who || ''))}</div><div><div class="uk">${A.say(l.uk)}</div>${A.S.settings.translit ? `<div class="tr">${A.escT(A.tr(l.uk))}</div>` : ''}<div class="it">${A.escT(l.it)}</div></div>${A.spk(l.uk)}</div>`).join('')}</div></div>`;
+    A.$('#sw', box).onclick = e => { const on = A.$('#dw', box).classList.toggle('blind'); e.target.textContent = on ? 'Mostra il testo' : 'Nascondi il testo'; };
+    const lines = A.$('#dl .line', box);
     const hl = i => { lines.forEach(x => x.classList.remove('now')); if (i >= 0) { lines[i].classList.add('now'); lines[i].scrollIntoView({block: 'nearest', behavior: 'smooth'}); } };
     A.$('#pd', box).onclick = () => A.TTS.seq(d.lines.map(l => l.uk), hl, 500);
     A.$('#sh', box).onclick = () => A.TTS.seq(d.lines.map(l => l.uk), hl, t => 1400 + A.plain(t).length * 95 / A.S.settings.rate);
@@ -236,6 +238,11 @@ const R = {
       const rq = A.$('#rq'); if (rq) rq.onclick = () => show(s.id);
       setReady(true);
     }});
+  },
+
+  listen(s, box) {
+    setReady(false);
+    LISTEN.player(s.c, box, {onDone: () => setReady(true)});
   },
 
   story(s, box) {
