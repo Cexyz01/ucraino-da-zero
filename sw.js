@@ -1,6 +1,6 @@
 /* Service worker: salva tutta l'app sul dispositivo, così funziona in modalità aereo.
    Cambia VERSION a ogni aggiornamento dei file. */
-const VERSION = 'ucraino-505037030c';
+const VERSION = 'ucraino-d8dc8753bf';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './css/style.css',
   './js/alphabet.js',

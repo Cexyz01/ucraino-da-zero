@@ -418,6 +418,8 @@ details.verb[open]{background:var(--card)}
 .fcs h3,.ntc h3{margin-top:0}
 .ntc{margin-top:14px;border-color:color-mix(in srgb,var(--yel) 60%,var(--line))}
 
+footer .ver{display:block;margin-top:6px;opacity:.75}
+
 </style>
 <script>
 // tema scelto: auto (segue l'iPad), chiaro, scuro, notte. Applicato subito, prima di disegnare la pagina.
@@ -459,7 +461,7 @@ document.addEventListener('DOMContentLoaded',function(){apply(get())});})();
 </header>
 <div id="notice"></div>
 <main id="app"><p>Caricamento…</p></main>
-<footer>Tocca qualsiasi parola ucraina per ascoltarla. Il progresso è salvato su questo dispositivo: fai un backup dalla pagina Progressi.</footer>
+<footer>Tocca qualsiasi parola ucraina per ascoltarla. Il progresso è salvato su questo dispositivo: fai un backup dalla pagina Progressi. <span class="ver">Versione del 14 dicembre alle ore 14:51</span></footer>
 <script>
 // Alfabeto ucraino: 33 lettere, divise in 5 lezioni pensate per un italiano.
 // Il backtick ` dopo una vocale indica l'accento tonico (il motore lo trasforma in accento grafico).
@@ -21513,7 +21515,12 @@ route();
 
 </script>
 <script>
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+// aggiornamenti: controlla a ogni apertura; se arriva una versione nuova, ricarica da sola (una volta)
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const had = !!navigator.serviceWorker.controller; let done = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !done) { done = true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js').then(r => { const up = () => r.update().catch(() => {}); up(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') up(); }); }).catch(() => {});
+}
 </script>
 </body>
 </html>
