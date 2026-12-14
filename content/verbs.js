@@ -426,15 +426,15 @@ window.VERBS = [
    past:["залиша`вся","залиша`лася","залиша`лося","залиша`лися"],
    imp:["зали`шся","зали`штеся"], impAsp:"pf",
    ex:{uk:"Ми зали`шимося тут на ти`ждень.", it:"Resteremo qui una settimana."},
-   note:"Notare lo spostamento d'accento tra i due aspetti: залиша`тися, ma зали`шитися. Sinonimo: лиша`тися / лиши`тися. Зали`штеся з на`ми! = Restate con noi!"},
+   note:"Nel perfettivo l'accento sta sulla radice (зали`шуся, зали`шишся); i dizionari ammettono anche l'accento sulla desinenza (залишу`ся). Sinonimo: лиша`тися / лиши`тися. Зали`штеся з на`ми! = Restate con noi!"},
 
-  {ipf:"залиша`ти", pf:"залиши`ти", it:"lasciare (qualcosa, qualcuno)", gov:"+ acc. (що? кого`?)", cls:"I / II",
+  {ipf:"залиша`ти", pf:"зали`шити", it:"lasciare (qualcosa, qualcuno)", gov:"+ acc. (що? кого`?)", cls:"I / II",
    pres:["залиша`ю","залиша`єш","залиша`є","залиша`ємо","залиша`єте","залиша`ють"],
    fut:["зали`шу","зали`шиш","зали`шить","зали`шимо","зали`шите","зали`шать"],
    past:["залиша`в","залиша`ла","залиша`ло","залиша`ли"],
    imp:["зали`ш","зали`ште"], impAsp:"pf",
    ex:{uk:"Я зали`шив телефо`н удо`ма.", it:"Ho lasciato il telefono a casa."},
-   note:"Accento diverso nei due aspetti: залиша`ти, ma залиши`ти. Залиши`ти повідо`млення = lasciare un messaggio. Per «lasciare stare»: Зали`ш мене` в спо`кої."},
+   note:"Nel perfettivo l'accento sta di solito sulla radice (зали`шу, зали`шиш); i dizionari ammettono anche залишу`, залиши`ш. Залиши`ти повідо`млення = lasciare un messaggio. Per «lasciare stare»: Зали`ш мене` в спо`кої."},
 
   {ipf:"поверта`тися", pf:"поверну`тися", it:"tornare, rientrare", gov:"в/у, на + acc. (куди`?); до + gen.; з + gen. (зві`дки?)", cls:"I",
    pres:["поверта`юся","поверта`єшся","поверта`ється","поверта`ємося","поверта`єтеся","поверта`ються"],

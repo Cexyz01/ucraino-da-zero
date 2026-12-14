@@ -221,7 +221,7 @@ UNITS_NEW.push(
     {uk:"чи", it:"se (nelle domande indirette); forse che (all'inizio di una domanda)", ex:{uk:"Я не зна`ю, чи він удо`ма.", it:"Non so se è a casa."}},
     {uk:"щоб", it:"che (dopo verbi di richiesta, + passato); per, affinché", ex:{uk:"Він хо`че, щоб ти зателефонува`в.", it:"Vuole che tu telefoni."}},
     {uk:"ні`бито", it:"a quanto pare, presumibilmente (prende le distanze)", ex:{uk:"Кажу`ть, ні`бито музе`й за`втра зачи`нений.", it:"Dicono che domani il museo sia chiuso."}},
-    {uk:"мовля`в", it:"come a dire, dice lui / lei (particella colloquiale)", ex:{uk:"Він махну`в руко`ю: мовля`в, нічо`го стра`шного.", it:"Ha fatto un gesto con la mano, come a dire: niente di grave."}}
+    {uk:"мовля`в", it:"come a dire, dice lui / lei (particella colloquiale)", ex:{uk:"Він махну`в руко`ю: мовля`в, нічо`го страшно`го.", it:"Ha fatto un gesto con la mano, come a dire: niente di grave."}}
   ],
   phrases: [
     {uk:"Що він сказа`в?", it:"Che cosa ha detto?"},
@@ -415,7 +415,7 @@ UNITS_NEW.push(
     {uk:"Зателефону`йте мені`, якщо` щось дізна`єтеся.", it:"Mi telefoni se viene a sapere qualcosa."},
     {uk:"Мені` все одно`.", it:"Per me è uguale."},
     {uk:"Мо`жна сі`сти будь-де?", it:"Ci si può sedere dove si vuole?"},
-    {uk:"Нічо`го стра`шного, бува`є.", it:"Niente di grave, capita."}
+    {uk:"Нічо`го страшно`го, бува`є.", it:"Niente di grave, capita."}
   ],
   grammar: [
     {
