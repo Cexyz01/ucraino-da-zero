@@ -19,22 +19,29 @@ function lexGroups() {
 }
 function build() {
   const S = [], add = s => { s.n = S.length; S.push(s); };
-  A.AL.forEach(l => {
+  const SCN = window.SC ? SC.all() : [], useScenes = SCN.length >= 40;
+  if (useScenes) SCN.forEach(sc => {
+    const sec = `Parte 1 · ${sc.chapter} · scena ${sc.n} di ${SCN.length}`;
+    add({id: `sc-${sc.id}`, kind: 'scene', sc, sec, title: sc.title});
+    if ((sc.build || []).length || sc.focus) add({id: `sc-${sc.id}-b`, kind: 'sbuild', sc, sec, title: 'La frase che cresce'});
+    if ((sc.practice || []).length) add({id: `sc-${sc.id}-p`, kind: 'spractice', sc, sec, title: 'Nella situazione'});
+  });
+  if (!useScenes) A.AL.forEach(l => {
     const sec = `Alfabeto · lezione ${l.g} di ${A.AL.length}: ${l.title}`;
     add({id: `a${l.g}`, kind: 'alphaIntro', g: l.g, sec, title: l.title});
     A.AB.filter(x => x.g === l.g).forEach(L => add({id: `a${l.g}-${L.up}`, kind: 'letter', L, g: l.g, sec, title: `La lettera ${L.up} ${L.lo}`}));
     add({id: `a${l.g}-read`, kind: 'alphaRead', g: l.g, sec, title: 'Leggi parole intere'});
     add({id: `a${l.g}-quiz`, kind: 'alphaQuiz', g: l.g, sec, title: 'Verifica della lezione'});
   });
-  const lex = lexGroups(), units = A.UNITS, first = Math.min(3, units.length - 1), slots = Math.max(1, units.length - first);
+  const lex = [], units = useScenes ? A.UNITS.filter(u => u.id > 16) : A.UNITS, first = Math.min(3, units.length - 1), slots = Math.max(1, units.length - first);
   const lexAt = {}; lex.forEach((p, k) => { const ui = first + Math.floor(k * slots / lex.length); (lexAt[ui] = lexAt[ui] || []).push(p); });
   units.forEach((u, i) => {
-    const sec = `Unità ${u.id} di ${units.length} · ${u.titleIt}`, b = 'u' + u.id;
+    const sec = `Unità ${u.id} di ${A.UNITS.length} · ${u.titleIt}`, b = 'u' + u.id;
     add({id: b, kind: 'unitIntro', u, sec, title: u.title});
-    const ws = chunk(u.words || [], 5); ws.forEach((w, k) => add({id: `${b}-w${k}`, kind: 'learn', items: w, u, sec, title: `Parole nuove · gruppo ${k + 1} di ${ws.length}`, src: 'u' + u.id}));
+    if (u.dialogue && (u.dialogue.lines || []).length) add({id: `${b}-d`, kind: 'dialogue', u, sec, title: 'La scena: ' + (u.dialogue.title || '')});
+    const ws = chunk(u.words || [], 5); ws.forEach((w, k) => add({id: `${b}-w${k}`, kind: 'learn', items: w, u, sec, title: `Parole nuove, dentro le frasi · ${k + 1} di ${ws.length}`, src: 'u' + u.id}));
     const ph = chunk(u.phrases || [], 5); ph.forEach((w, k) => add({id: `${b}-p${k}`, kind: 'learn', items: w, u, sec, phrases: true, title: `Frasi fatte · gruppo ${k + 1} di ${ph.length}`, src: 'u' + u.id}));
     (u.grammar || []).forEach((g, k) => add({id: `${b}-g${k}`, kind: 'grammar', g, u, sec, title: g.title, sub: `Grammatica ${k + 1} di ${u.grammar.length}`}));
-    if (u.dialogue && (u.dialogue.lines || []).length) add({id: `${b}-d`, kind: 'dialogue', u, sec, title: 'Dialogo: ' + (u.dialogue.title || '')});
     add({id: `${b}-x`, kind: 'exercises', u, sec, title: 'Esercizi dell\'unità'});
     const story = X.stories().find(s => s.unit === u.id);
     if (story) add({id: `${b}-s`, kind: 'story', story, u, sec, title: 'Lettura: ' + story.title});
@@ -129,6 +136,10 @@ const poolFor = s => {
   return s.phrases ? A.UNITS.flatMap(u => u.phrases || []) : base.concat(A.UNITS.flatMap(u => u.words || []).slice(0, 200));
 };
 const R = {
+  scene(s, box) { SC.scene(s.sc, box, setReady); },
+  sbuild(s, box) { SC.build(s.sc, box, setReady); },
+  spractice(s, box) { SC.practice(s.sc, box, setReady); },
+
   fallback(s, box) { box.innerHTML = '<p class="muted">Passo non disponibile.</p>'; },
 
   alphaIntro(s, box) {
@@ -183,6 +194,22 @@ const R = {
     setReady(false);
     const present = () => {
       const w = items[i], e = X.example(w);
+      if (e) { // la frase prima della parola
+        const lemma = A.norm(w.uk), stem = lemma.slice(0, Math.max(3, Math.min(lemma.length - 2, 5)));
+        const html = A.escT(A.st(e.uk)).split(/(\s+)/).map(t => !lemma.includes(' ') && A.norm(t).startsWith(stem) ? `<mark>${t}</mark>` : t).join('');
+        box.innerHTML = `<div class="learn"><div class="small muted">${i + 1} di ${items.length} · ascolta la frase, poi ripetila</div>
+          <div class="lsent"><span class="say" data-say="${A.esc(A.plain(e.uk))}">${html}</span></div>${A.trl(e.uk)}
+          <div class="lit">${A.escT(e.it)}</div>
+          <div class="lex"><div><span class="small muted">La parola nuova:</span> <b class="uk">${A.say(w.uk)}</b> <span class="muted">· ${A.escT(w.it)}</span></div></div>
+          <div class="row" style="margin-top:22px"><button class="btn ghost sm" id="rep">${A.SPK} Riascolta</button><span class="sp"></span><button class="btn" id="nx">${i < items.length - 1 ? 'Avanti' : 'Verifica'} ↵</button></div></div>`;
+        const play = () => A.TTS.seq([e.uk, w.uk], null, 700);
+        play();
+        A.$('#rep', box).onclick = play;
+        const go = () => { if (i < items.length - 1) { i++; present(); } else check(); };
+        A.$('#nx', box).onclick = go;
+        A.setKey(ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
+        return;
+      }
       box.innerHTML = `<div class="learn"><div class="small muted">${i + 1} di ${items.length} · ascolta, poi ripeti ad alta voce</div>
         <div class="lw">${A.say(w.uk)}</div>${A.trl(w.uk)}
         <div class="lit">${A.escT(w.it)}</div>
@@ -198,8 +225,12 @@ const R = {
     const check = () => {
       A.setKey(null);
       const pool = poolFor(s), ex = [];
-      items.forEach(w => ex.push(A.vocabEx(w, pool, 0)));
-      A.shuffle(items).forEach((w, k) => ex.push(A.vocabEx(w, pool, k % 2 ? 2 : 1)));
+      // 1° giro: completa la frase; 2° giro: ascolta la frase e scegli cosa significa
+      items.forEach(w => ex.push(X.cloze(w, items.length >= 4 ? items : pool) || A.vocabEx(w, pool, 0)));
+      A.shuffle(items).forEach(w => {
+        const e = X.example(w), others = A.shuffle(pool.filter(x => x !== w).map(x => X.example(x)).filter(x => x && e && x.it !== e.it)).slice(0, 2);
+        ex.push(e && others.length === 2 ? {kind: 'choice', label: 'Ascolta: che cosa vuol dire?', prompt: `<button class="btn y" data-say="${A.esc(A.plain(e.uk))}">${A.SPK} Ascolta di nuovo</button>`, auto: e.uk, options: A.shuffle([{html: A.escT(e.it), ok: true}, ...others.map(o => ({html: A.escT(o.it), ok: false}))]), after: `<p>${A.say(e.uk)}</p>`} : A.vocabEx(w, pool, 1));
+      });
       A.runner(box, ex, {title: 'Richiamo immediato', onQuit: () => show(s.id), onDone: (sc, rb) => {
         A.addCards(items, s.src, 10); A.header();
         rb.innerHTML = `<p class="small muted" style="max-width:520px;margin:0 auto">Queste ${items.length} voci sono nel ripasso: tornano tra 10 minuti, poi tra un'ora, poi domani.</p>`;

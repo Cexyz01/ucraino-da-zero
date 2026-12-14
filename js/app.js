@@ -722,6 +722,7 @@ const API = {get S() { return S; }, save, addXP, header, toast, TTS, say, spk, t
   runner, vocabEx, drillEx, unitExercises, alphaQuiz, addCards, grade, nextIvl, fmtIvl, dueIds, srs, flash, AB, AL, UNITS, PB, REF, allWords, today, app, SPK, kbTools, attachKb, attachTranslit, readInput,
   setKey: f => { onKey = f; }, alphaDone, nextStep, US, exHtml};
 if (window.EXTRA) EXTRA.init(API);
+if (window.SC) SC.init(API);
 if (window.LISTEN) LISTEN.init(API);
 if (window.PATH) PATH.init(API);
 if (window.CONSULT) CONSULT.init(API);
